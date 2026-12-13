@@ -14,9 +14,9 @@
 <meta property="og:title" content="Veil: private, ad-free launcher for Google TV and Android TV">
 <meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. One-command install, no ads, Continue Watching that opens in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
 <meta property="og:url" content="https://trbrnt.github.io/Veil/">
-<meta property="og:image" content="https://trbrnt.github.io/Veil/screenshots/01-home.jpg">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="900">
+<meta property="og:image" content="https://trbrnt.github.io/Veil/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Veil home screen on a Google TV">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,7 +139,11 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 }
 .tv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero .screen { width: 100%; margin-top: 22px; }
-.hero .tv { border-radius: 26px; box-shadow: 0 0 0 1px var(--line), 0 50px 120px -40px rgba(0,0,0,.75), 0 0 140px -50px var(--fill); }
+.hero .tv { border-radius: 26px; box-shadow: 0 0 0 1px var(--line), 0 50px 120px -40px rgba(0,0,0,.75), 0 0 160px -50px var(--fill); }
+.tv video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rec { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.rec i { width: 7px; height: 7px; border-radius: 50%; background: #FF5A5A; animation: rec 1.6s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: .3 } }
 .stand { width: 22%; height: 10px; margin: 0 auto; border-radius: 0 0 14px 14px; background: linear-gradient(var(--raise-2), transparent); }
 
 /* ---- sections ---- */
@@ -320,9 +324,13 @@ footer .links a:hover { color: var(--text); }
       </div>
       <div class="screen">
         <figure class="tv">
-          <img src="screenshots/01-home.jpg" width="1600" height="900" alt="Veil home screen on Google TV: full-screen artwork of the show you're watching, Continue Watching row from Trakt, and app shortcuts for Nuvio, Spotify and TizenTube">
+          <video id="demo" autoplay muted loop playsinline preload="auto" poster="media/hero-poster.jpg" width="1600" height="900" aria-label="Veil on a Google TV Streamer: moving along Continue Watching, the whole screen takes on each show's artwork">
+            <source src="media/hero.webm" type="video/webm">
+            <source src="media/hero.mp4" type="video/mp4">
+          </video>
         </figure>
         <div class="stand" aria-hidden="true"></div>
+        <p class="rec"><i></i>Recorded on a Google TV Streamer, not a mock-up</p>
       </div>
     </div>
   </header>
@@ -479,7 +487,7 @@ footer .links a:hover { color: var(--text); }
         <h2>FAQ</h2>
       </div>
       <div class="faq reveal">
-        <details open><summary>Which TVs does Veil work on?</summary><p>Google TV and Android TV devices with Android 9 or newer. It's made on a Google TV Streamer, and while Veil is in beta that's the device it's tested on most. Reports from other TVs are very welcome on <a href="https://github.com/trbrnt/Veil/issues">GitHub</a>.</p></details>
+        <details open><summary>Which TVs does Veil work on?</summary><p>Google TV and Android TV devices with Android 9 or newer. It's made on a Google TV Streamer, and while Veil is in beta that's the device it's tested on most. Tried it on another TV? <a href="https://github.com/trbrnt/Veil/issues/new?template=1-tv-report.yml">Tell us how it went</a>: every report goes into the <a href="https://github.com/trbrnt/Veil#tested-tvs">Tested TVs</a> list.</p></details>
         <details><summary>Does Veil work with Nuvio and Stremio?</summary><p>Yes. Your player syncs progress to your tracker, and Veil shows it in Continue Watching. Pick Nuvio or Stremio under "Play shows with" in the Veil menu, and pressing an episode opens it there, ready to stream.</p></details>
         <details><summary>Do I need a Trakt account?</summary><p>Only for Continue Watching, and any one of four works: Trakt, Simkl, MDBList or WeTrakr. You sign in with a QR code. Everything else works without an account.</p></details>
         <details><summary>How does Veil update?</summary><p>It checks GitHub for new releases and shows a dot on the "veil" button when one is out. Choose <i>Update now</i> in the Veil menu: it downloads, checks and installs it, then reopens by itself. No computer needed.</p></details>
@@ -566,6 +574,10 @@ footer .links a:hover { color: var(--text); }
       copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
     }, function () {});
   });
+
+  // Reduced motion: keep the hero video still on its first frame.
+  var demo = document.getElementById('demo');
+  if (still) { demo.removeAttribute('autoplay'); demo.pause(); }
 
   // Nav gets a hairline once the page scrolls.
   var nav = document.querySelector('nav');
