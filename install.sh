@@ -170,7 +170,7 @@ install_veil() {
     else
     step "Getting the latest Veil from GitHub"
     if [ -n "${VEIL_VERSION:-}" ]; then api="https://api.github.com/repos/$REPO/releases/tags/v$VEIL_VERSION"
-    else api="https://api.github.com/repos/$REPO/releases/latest"; fi
+    else api="https://api.github.com/repos/$REPO/releases?per_page=1"; fi   # newest release, betas included
     json=$(curl -fsSL -H "Accept: application/vnd.github+json" "$api") || fail "Couldn't reach GitHub"
     ver=$(printf '%s' "$json" | grep -o '"tag_name": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
     url=$(printf '%s' "$json" | grep -o '"browser_download_url": *"[^"]*\.apk"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
@@ -225,6 +225,8 @@ install_veil() {
     ok "Home screen and screensaver"
     sh_tv "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" | grep -q "$PKG" \
         || warn "This TV still opens its own home screen first. Veil takes over when you press Home (a short flash is normal)."
+    # Open Veil on its phone setup screen (every install from here; Veil's own updates don't).
+    sh_tv "am broadcast -f 0x20 -n $PKG/.SettingsTransfer -a $PKG.OPEN_SETUP" >/dev/null
     sh_tv "am start -a android.intent.action.MAIN -c android.intent.category.HOME" >/dev/null
 
     step "Done!"

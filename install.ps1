@@ -904,9 +904,16 @@ function Import-VeilSettings($file) {
 # ---- Install / remove ----
 
 function Get-Release {
-    $url = if ($env:VEIL_VERSION) { "https://api.github.com/repos/$Repo/releases/tags/v$($env:VEIL_VERSION)" }
-           else { "https://api.github.com/repos/$Repo/releases/latest" }
-    $rel = Invoke-RestMethod $url -Headers @{ "User-Agent" = "Veil-installer"; "Accept" = "application/vnd.github+json" }
+    $hdr = @{ "User-Agent" = "Veil-installer"; "Accept" = "application/vnd.github+json" }
+    if ($env:VEIL_VERSION) { $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/tags/v$($env:VEIL_VERSION)" -Headers $hdr }
+    else {
+        # The newest published release by version number, betas included (drafts are never listed).
+        $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers $hdr |
+            Where-Object { -not $_.draft -and $_.tag_name -match '^v?(\d+)\.(\d+)\.(\d+)$' } |
+            Sort-Object { $v = $_.tag_name.TrimStart("v").Split("."); [int]$v[0] * 10000 + [int]$v[1] * 100 + [int]$v[2] } -Descending |
+            Select-Object -First 1
+        if (-not $rel) { Fail "There's no Veil release on GitHub yet." }
+    }
     $asset = $rel.assets | Where-Object { $_.name -like "*.apk" } | Select-Object -First 1
     if (-not $asset) { Fail "The release has no APK file." }
     return @{ Version = $rel.tag_name; Url = $asset.browser_download_url; Sha = ("$($asset.digest)" -replace "^sha256:", ""); Name = $asset.name }

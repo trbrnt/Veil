@@ -168,6 +168,14 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; color: var(--accent); font-weight: 800; }
 details[open] summary::after { content: "–"; }
 details p { color: var(--muted); margin-top: 10px; max-width: 60ch; }
+.install { display: grid; gap: 14px; max-width: 820px; margin-top: 22px; }
+.cmd { border: 1px solid var(--line); background: var(--raise); border-radius: 14px; padding: 14px 16px; }
+.cmd small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.cmd div { display: flex; gap: 10px; align-items: center; }
+.cmd pre { flex: 1; margin: 0; overflow-x: auto; font-family: var(--mono); font-size: .9rem; white-space: pre; }
+.cmd button { font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 6px 14px; border: 1px solid var(--line); background: transparent; color: inherit; }
+.beta { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--on-fill); vertical-align: middle; margin-left: 8px; }
+.steps { max-width: 820px; margin: 18px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted, inherit); }
 code { font-family: var(--mono); font-size: .88em; background: var(--raise); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
 
 /* ---- footer ---- */
@@ -198,6 +206,7 @@ footer .cta-row h2 { color: var(--text); }
       veil
     </a>
     <div class="navlinks">
+      <a href="#install">Install</a>
       <a href="#nuvio">Nuvio + Stremio</a>
       <a href="#privacy">Privacy</a>
       <a href="#music">Music</a>
@@ -218,7 +227,7 @@ footer .cta-row h2 { color: var(--text); }
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
           Get Veil on GitHub
         </a>
-        <a class="pill" href="https://github.com/trbrnt/Veil/blob/main/AGENT_INSTALL.md">Install guide</a>
+        <a class="pill" href="#install">Install (beta)</a>
       </div>
       <div class="facts">
         <span><b>Free</b> and open source (GPL-3.0)</span>
@@ -230,6 +239,24 @@ footer .cta-row h2 { color: var(--text); }
       </figure>
     </div>
   </header>
+
+  <section class="band" id="install">
+    <div class="wrap">
+      <p class="eyebrow">Install <span class="beta">Beta</span></p>
+      <h2 style="margin-top:12px">One command on your computer. Everything over Wi-Fi.</h2>
+      <p class="lead" style="max-width:760px;margin-top:14px">The installer finds your TV on the network, saves its settings so you can undo everything, installs the latest Veil from GitHub and opens the setup on your phone. Veil updates itself after that. This is an early beta: it's tested on the Google TV Streamer so far.</p>
+      <div class="install">
+        <div class="cmd"><small>Windows (PowerShell)</small><div><pre id="cmd-win">irm https://trbrnt.github.io/Veil/install.ps1 | iex</pre><button type="button" data-copy="cmd-win">Copy</button></div></div>
+        <div class="cmd"><small>macOS and Linux (Terminal)</small><div><pre id="cmd-sh">curl -fsSL https://trbrnt.github.io/Veil/install.sh | bash</pre><button type="button" data-copy="cmd-sh">Copy</button></div></div>
+      </div>
+      <ol class="steps">
+        <li>On the TV, turn on <b>Developer options</b> (Settings, System, About: click <i>Build</i> 7 times), then <b>Wireless debugging</b> or <b>USB/Network debugging</b>.</li>
+        <li>Run the command above on a computer on the same Wi-Fi and follow it. You'll type a pairing code from the TV.</li>
+        <li>Scan the setup code with your phone (it shows on the TV, and in the Windows installer) to pick your tracker, ad blocking and theme.</li>
+      </ol>
+      <p style="max-width:760px;margin-top:14px">The installer is open source: <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.ps1">install.ps1</a>, <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.sh">install.sh</a>. To remove Veil, run it again and choose <i>Remove Veil</i>. Prefer to build it yourself? Follow the <a href="https://github.com/trbrnt/Veil/blob/main/AGENT_INSTALL.md">build guide</a>.</p>
+    </div>
+  </section>
 
   <section class="band" id="nuvio">
     <div class="wrap split">
@@ -328,8 +355,8 @@ footer .cta-row h2 { color: var(--text); }
       <p class="eyebrow">Devices</p>
       <h2 style="margin-top:12px">Made on a Google TV Streamer. Runs on Android TV 9 and newer.</h2>
       <div class="req">
-        <div><h3>Your TV</h3><p>A Google TV or Android TV device with Android 9 or newer, with developer options turned on so it can be installed over ADB.</p></div>
-        <div><h3>A computer</h3><p>Windows, macOS or Linux. You build Veil from source; the install guide takes you through it, or an AI coding agent can do it for you.</p></div>
+        <div><h3>Your TV</h3><p>A Google TV or Android TV device with Android 9 or newer, with developer options turned on so the installer can reach it over Wi-Fi.</p></div>
+        <div><h3>A computer</h3><p>Windows, macOS or Linux, just once, for the one-line installer. After that Veil updates itself, no computer needed.</p></div>
         <div><h3>Light on old hardware</h3><p>Everything heavy is drawn once and reused, and it was profiled on a real streamer, so it stays smooth on slow TV chips.</p></div>
       </div>
     </div>
@@ -344,8 +371,8 @@ footer .cta-row h2 { color: var(--text); }
         <details><summary>Does Veil work with Stremio?</summary><p>Yes. Pick Stremio under "Play shows with" in the Veil menu, and pressing an episode in Continue Watching opens its stream list in Stremio.</p></details>
         <details><summary>Do I need a Trakt account? What about Simkl, MDBList or WeTrakr?</summary><p>Only for Continue Watching, and any one of the four works: Trakt, Simkl, MDBList or WeTrakr. You pick it on the TV and sign in with a QR code. Everything else works without an account.</p></details>
         <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
-        <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. The install guide makes an undo script for your TV, and <code>adb uninstall dev.veil.launcher</code> removes Veil completely.</p></details>
-        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. You install it yourself from the source code.</p></details>
+        <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
+        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. The installer grants them for you, from your own computer.</p></details>
       </div>
     </div>
   </section>
@@ -388,6 +415,11 @@ footer .cta-row h2 { color: var(--text); }
     });
   });
 })();
+</script>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); } catch (e) {}
+}));
 </script>
 </body>
 </html>
