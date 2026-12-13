@@ -5,11 +5,16 @@
 #
 # It connects to your TV over Wi-Fi (Android's wireless or network debugging), installs the latest official
 # Veil release from GitHub, and sets it up. It asks before every change on the TV, saves the TV's own
-# settings first so everything can be undone, and offers "Remove Veil" in the same menu.
+# settings first so everything can be undone, and offers "Remove Veil" in the same menu. An older Veil that
+# was built on another computer is replaced (its settings are kept; sign-ins are reconnected on the phone).
 # Nothing is installed on this computer except a folder with Google's adb tool and your backups:
 #     %LOCALAPPDATA%\Veil-installer
 #
 # For testing a specific release: $env:VEIL_VERSION = "3.0.0" before running it.
+# For testing a local build: $env:VEIL_APK = "C:\path\to\veil.apk" (installed instead of downloading).
+#
+# This file is plain ASCII on purpose (special characters are built with [char]), so it reads the same
+# however it's downloaded.
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -17,131 +22,351 @@ $ProgressPreference = "SilentlyContinue"
 
 $Repo = "trbrnt/Veil"
 $Pkg = "dev.veil.launcher"
-$Home_ = "$env:LOCALAPPDATA\Veil-installer"
-$Adb = "$Home_\platform-tools\adb.exe"
+$Dir = "$env:LOCALAPPDATA\Veil-installer"
+$AdbExe = "$Dir\platform-tools\adb.exe"
 $A11y = "$Pkg/$Pkg.HomeButtonService"
 $Script:Serial = $null
 
-function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
-function Step($text) { Write-Host ""; Write-Host "  $text" -ForegroundColor Cyan }
-function Ok($text) { Write-Host "  [ok] $text" -ForegroundColor Green }
-function Warn($text) { Write-Host "  [!] $text" -ForegroundColor Yellow }
-function Fail($text) { Write-Host ""; Write-Host "  [x] $text" -ForegroundColor Red; throw "stop" }
-function Ask($q) { (Read-Host "  $q").Trim() }
-function YesNo($q, $default = $true) {
-    $hint = if ($default) { "Y/n" } else { "y/N" }
-    $a = Ask "$q [$hint]"
-    if ($a -eq "") { return $default }
-    return $a -match "^(y|yes|j|ja)$"
+# ==== Look ===========================================================================================
+
+# Colours and cursor control need "virtual terminal" mode; Windows Terminal has it, the classic console
+# gets it switched on here.
+try {
+    Add-Type -Namespace VeilUi -Name Con -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern System.IntPtr GetStdHandle(int h);
+[DllImport("kernel32.dll")] public static extern bool GetConsoleMode(System.IntPtr h, out int m);
+[DllImport("kernel32.dll")] public static extern bool SetConsoleMode(System.IntPtr h, int m);
+'@ -ErrorAction SilentlyContinue
+    $h = [VeilUi.Con]::GetStdHandle(-11); $m = 0
+    if ([VeilUi.Con]::GetConsoleMode($h, [ref]$m)) { [void][VeilUi.Con]::SetConsoleMode($h, $m -bor 4) }
+} catch {}
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+
+$E = [char]27
+function Rgb($r, $g, $b) { "$E[38;2;${r};${g};${b}m" }
+$R = "$E[0m"; $B = "$E[1m"
+$Acc = Rgb 217 255 107      # Veil's accent
+$Txt = Rgb 244 245 247
+$Dim = Rgb 128 135 150
+$Faint = Rgb 72 78 92
+$Red = Rgb 255 128 116
+$Amber = Rgb 255 200 96
+$Green = Rgb 123 228 149
+
+$G = @{
+    Top = [char]0x250C; Bar = [char]0x2502; End = [char]0x2514; Line = [char]0x2500; Heavy = [char]0x2501
+    Active = [char]0x25C6; Done = [char]0x25C7; On = [char]0x25CF; Off = [char]0x25CB
+    Warn = [char]0x25B2; Fail = [char]0x25A0; Arrow = [char]0x203A; Dot = [char]0x00B7
+    TL = [char]0x256D; TR = [char]0x256E; BL = [char]0x2570; BR = [char]0x256F; V = [char]0x2502
 }
 
-# ---- adb ---------------------------------------------------------------------------------------
+function W($s) { [Console]::Write($s) }
+function WL($s = "") { [Console]::WriteLine($s) }
+function Up($n) { if ($n -gt 0) { W "$E[${n}A`r$E[0J" } }
+function HideCursor { W "$E[?25l" }
+function ShowCursor { W "$E[?25h" }
 
-function Adb { & $Adb @args 2>&1 | ForEach-Object { "$_" } }
-function Sh($cmd) { (Adb -s $Script:Serial shell $cmd) -join "`n" }
+function Rail { WL "  $Faint$($G.Bar)$R" }
+function Info($t) { WL "  $Faint$($G.Bar)$R  $Dim$t$R" }
+function Done($t) { WL "  $Green$($G.Done)$R  $Txt$t$R" }
+function Warn($t) { WL "  $Amber$($G.Warn)$R  $Amber$t$R" }
+function Fail($t) { WL "  $Faint$($G.Bar)$R"; WL "  $Red$($G.Fail)$R  $Red$t$R"; WL "  $Faint$($G.End)$R"; throw "stop" }
+
+function Logo {
+    # "VEIL" in block letters (# = full block, the rest are box-drawing pieces), plus Veil's lime full stop.
+    $map = @{ '#' = [char]0x2588; '7' = [char]0x2557; '|' = [char]0x2551; 'F' = [char]0x2554; '=' = [char]0x2550; 'J' = [char]0x255D; 'L' = [char]0x255A }
+    $rows = @(
+        "##7   ##7#######7##7##7         ",
+        "##|   ##|##F====J##|##|         ",
+        "##|   ##|#####7  ##|##|         ",
+        "L##7 ##FJ##F==J  ##|##|         ",
+        " L####FJ #######7##|#######7 ##7",
+        "  L===J  L======JL=JL======J L=J"
+    )
+    # Metallic white fading to silver, top to bottom; the full stop in the accent.
+    $shades = @(@(250, 251, 253), @(232, 235, 241), @(210, 215, 225), @(186, 192, 205), @(160, 167, 182), @(120, 127, 143))
+    WL ""
+    for ($i = 0; $i -lt $rows.Count; $i++) {
+        $s = $shades[$i]; $c = Rgb $s[0] $s[1] $s[2]
+        $line = "    "
+        $chars = $rows[$i].ToCharArray()
+        for ($j = 0; $j -lt $chars.Length; $j++) {
+            $ch = [string]$chars[$j]; $out = if ($map.ContainsKey($ch)) { $map[$ch] } else { $ch }
+            $line += if ($j -ge 29) { "$Acc$out" } else { "$c$out" }
+        }
+        WL "$line$R"
+    }
+    WL ""
+    WL "    ${Txt}A calmer, private home screen for Android TV$R"
+    WL "    ${Dim}installer $($G.Dot) open source $($G.Dot) github.com/trbrnt/Veil$R"
+    # A thin lime-to-teal rule.
+    $rule = "    "; $n = 44
+    for ($k = 0; $k -lt $n; $k++) {
+        $t = $k / ($n - 1)
+        $rule += (Rgb ([int](217 + (94 - 217) * $t)) ([int](255 + (240 - 255) * $t)) ([int](107 + (194 - 107) * $t))) + $G.Heavy
+    }
+    WL ""; WL "$rule$R"; WL ""
+}
+
+# ---- Questions ----
+
+function Select-One($question, [string[]]$options, [int]$selected = 0) {
+    HideCursor
+    $draw = {
+        WL "  $Acc$($G.Active)$R  $B$Txt$question$R"
+        for ($i = 0; $i -lt $options.Count; $i++) {
+            if ($i -eq $selected) { WL "  $Acc$($G.Bar)$R  $Acc$($G.On)$R $Txt$($options[$i])$R" }
+            else { WL "  $Acc$($G.Bar)$R  $Faint$($G.Off) $Dim$($options[$i])$R" }
+        }
+        WL "  $Acc$($G.End)$R  ${Faint}use the arrow keys and Enter$R"
+    }
+    & $draw
+    while ($true) {
+        $k = [Console]::ReadKey($true)
+        if ($k.Key -eq "Enter") { break }
+        if ($k.Key -in "UpArrow", "LeftArrow") { $selected = ($selected - 1 + $options.Count) % $options.Count }
+        elseif ($k.Key -in "DownArrow", "RightArrow", "Tab") { $selected = ($selected + 1) % $options.Count }
+        elseif ("$($k.KeyChar)" -match "^[1-9]$" -and [int]"$($k.KeyChar)" -le $options.Count) { $selected = [int]"$($k.KeyChar)" - 1; break }
+        else { continue }
+        Up ($options.Count + 2); & $draw
+    }
+    Up ($options.Count + 2)
+    WL "  $Green$($G.Done)$R  $Txt$question$R"
+    WL "  $Faint$($G.Bar)$R  $Dim$($options[$selected])$R"
+    ShowCursor
+    return $selected
+}
+
+function Confirm($question, [bool]$default = $true) {
+    HideCursor
+    $yes = $default
+    $draw = {
+        $y = if ($yes) { "$Acc$($G.On)$R ${Txt}Yes$R" } else { "$Faint$($G.Off) ${Dim}Yes$R" }
+        $n = if (-not $yes) { "$Acc$($G.On)$R ${Txt}No$R" } else { "$Faint$($G.Off) ${Dim}No$R" }
+        WL "  $Acc$($G.Active)$R  $B$Txt$question$R"
+        WL "  $Acc$($G.Bar)$R  $y  $Faint/$R  $n"
+        WL "  $Acc$($G.End)$R"
+    }
+    & $draw
+    while ($true) {
+        $k = [Console]::ReadKey($true)
+        if ($k.Key -eq "Enter") { break }
+        if ($k.Key -eq "Y") { $yes = $true; break }
+        if ($k.Key -eq "N") { $yes = $false; break }
+        if ($k.Key -in "LeftArrow", "RightArrow", "UpArrow", "DownArrow", "Tab") { $yes = -not $yes; Up 3; & $draw }
+    }
+    Up 3
+    WL "  $Green$($G.Done)$R  $Txt$question$R"
+    WL "  $Faint$($G.Bar)$R  $Dim$(if ($yes) { 'Yes' } else { 'No' })$R"
+    ShowCursor
+    return $yes
+}
+
+function Ask($question, $hint = "") {
+    WL "  $Acc$($G.Active)$R  $B$Txt$question$R"
+    if ($hint) { WL "  $Acc$($G.Bar)$R  $Faint$hint$R" }
+    W "  $Acc$($G.Bar)$R  $Acc$($G.Arrow)$R $Txt"
+    $a = [Console]::ReadLine()
+    W $R
+    Up ($(if ($hint) { 3 } else { 2 }))
+    $a = "$a".Trim()
+    WL "  $Green$($G.Done)$R  $Txt$question$R"
+    WL "  $Faint$($G.Bar)$R  $Dim$(if ($a) { $a } else { '(empty)' })$R"
+    return $a
+}
+
+function Pause-Until($text) {
+    WL "  $Acc$($G.Active)$R  $B$Txt$text$R"
+    WL "  $Acc$($G.End)$R  ${Faint}press Enter when the TV shows the code$R"
+    HideCursor; while ([Console]::ReadKey($true).Key -ne "Enter") {}; ShowCursor
+    Up 2
+    WL "  $Green$($G.Done)$R  $Txt$text$R"
+}
+
+# ---- Waiting ----
+
+$Spin = @("$($G.On)$($G.Dot)$($G.Dot)", "$($G.Dot)$($G.On)$($G.Dot)", "$($G.Dot)$($G.Dot)$($G.On)", "$($G.Dot)$($G.On)$($G.Dot)")
+$Script:Frame = 0
+function SpinFrame($text) {
+    $Script:Frame++
+    W "`r$E[2K  $Acc$($Spin[$Script:Frame % 4])$R $Txt$text$R"
+}
+function SpinClear { W "`r$E[2K" }
+
+# Runs adb and returns everything it printed as text (never as a PowerShell error), with a spinner.
+function Run-Adb([string[]]$a, [string]$label = "") {
+    $psi = New-Object Diagnostics.ProcessStartInfo
+    $psi.FileName = $AdbExe
+    $psi.Arguments = ($a | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join " "
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    $p = [Diagnostics.Process]::Start($psi)
+    $out = $p.StandardOutput.ReadToEndAsync(); $err = $p.StandardError.ReadToEndAsync()
+    if ($label) { HideCursor; while (-not $p.HasExited) { SpinFrame $label; Start-Sleep -Milliseconds 120 }; SpinClear; ShowCursor }
+    $p.WaitForExit()
+    return ($out.Result + $err.Result).Trim()
+}
+function Sh([string]$cmd) { Run-Adb @("-s", $Script:Serial, "shell", $cmd) }
+
+function Download($url, $file, $label) {
+    $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = "Veil-installer"
+    $res = $req.GetResponse(); $total = $res.ContentLength
+    $in = $res.GetResponseStream(); $fs = [IO.File]::Create($file)
+    $buf = New-Object byte[] 65536; $done = 0L; $last = [DateTime]::MinValue
+    HideCursor
+    try {
+        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $fs.Write($buf, 0, $n); $done += $n
+            if (([DateTime]::Now - $last).TotalMilliseconds -gt 80) {
+                $last = [DateTime]::Now
+                $w = 28
+                $f = if ($total -gt 0) { [Math]::Min(1, $done / $total) } else { 0 }
+                $fill = [int]($f * $w)
+                $bar = "$Acc" + ([string]$G.Heavy * $fill) + "$Faint" + ([string]$G.Line * ($w - $fill)) + $R
+                $mb = "{0:N1} / {1:N1} MB" -f ($done / 1MB), ($total / 1MB)
+                $Script:Frame++
+                W "`r$E[2K  $Acc$($Spin[$Script:Frame % 4])$R $Txt$label$R  $bar  $Dim$([int]($f * 100))%  $mb$R"
+            }
+        }
+    } finally { $fs.Close(); $in.Close(); $res.Close(); SpinClear; ShowCursor }
+}
+
+function Card([string[]]$lines) {
+    $w = ($lines | Measure-Object -Property Length -Maximum).Maximum + 4
+    WL "     $Faint$($G.TL)$([string]$G.Line * $w)$($G.TR)$R"
+    foreach ($l in $lines) { WL "     $Faint$($G.V)$R  $Txt$($l.PadRight($w - 2))$Faint$($G.V)$R" }
+    WL "     $Faint$($G.BL)$([string]$G.Line * $w)$($G.BR)$R"
+}
+
+# ==== The TV =========================================================================================
 
 function Get-Adb {
-    if (Test-Path $Adb) { return }
-    Step "Downloading Google's Android platform tools (adb, about 7 MB)..."
-    New-Item -ItemType Directory -Force $Home_ | Out-Null
-    $zip = "$Home_\platform-tools.zip"
-    Invoke-WebRequest "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile $zip -UseBasicParsing
-    Expand-Archive $zip -DestinationPath $Home_ -Force
+    if (Test-Path $AdbExe) { Done "Google's adb tool is ready"; return }
+    New-Item -ItemType Directory -Force $Dir | Out-Null
+    $zip = "$Dir\platform-tools.zip"
+    Download "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" $zip "Getting Google's adb tool"
+    Expand-Archive $zip -DestinationPath $Dir -Force
     Remove-Item $zip
-    Ok "adb is ready (in $Home_)"
+    Done "Downloaded Google's adb tool"
 }
 
 function Find-Mdns($type) {
-    $lines = Adb mdns services
-    foreach ($l in $lines) { if ($l -match "$type\S*\s+([0-9.]+:[0-9]+)") { return $Matches[1] } }
+    foreach ($l in ((Run-Adb @("mdns", "services")) -split "`n")) { if ($l -match "$type\S*\s+([0-9.]+:[0-9]+)") { return $Matches[1] } }
     return $null
 }
 
 function Wait-Authorized($target) {
-    Say "  Look at the TV: if it asks 'Allow debugging?', tick 'Always allow' and choose Allow."
-    for ($i = 0; $i -lt 60; $i++) {
-        $state = (Adb -s $target get-state) -join ""
-        if ($state -match "^device") { return $true }
-        Start-Sleep 2
-    }
+    Info "If the TV asks 'Allow debugging?', tick 'Always allow' and choose Allow."
+    HideCursor
+    try {
+        for ($i = 0; $i -lt 300; $i++) {
+            if ($i % 8 -eq 0) { if ((Run-Adb @("-s", $target, "get-state")) -match "^device") { return $true } }
+            SpinFrame "Waiting for the TV to allow this computer"
+            Start-Sleep -Milliseconds 150
+        }
+    } finally { SpinClear; ShowCursor }
     return $false
 }
 
 function Connect-Tv {
-    Step "Connecting to the TV"
-    Say "  On the TV, open Settings and find Developer options (often under System or Device Preferences)."
-    Say "  If you don't see it: Settings > System > About, then click 'Build' (or 'Android TV OS build') 7 times."
-    Say ""
-    $wireless = YesNo "Does Developer options have 'Wireless debugging'?"
+    Rail
+    Info "On the TV, open Settings > Developer options (often under System or Device Preferences)."
+    Info "Not there? Settings > System > About, then click 'Build' 7 times."
+    Rail
+    $wireless = (Select-One "What does Developer options have?" @("Wireless debugging (with a pairing code)", "USB debugging, Network debugging or ADB debugging")) -eq 0
+    Rail
     if ($wireless) {
-        Say ""
-        Say "  On the TV: Wireless debugging > turn it on > 'Pair device with pairing code'. Keep that screen open."
-        Ask "Press Enter when the TV shows a pairing code" | Out-Null
-        Adb start-server | Out-Null
+        Pause-Until "On the TV: Wireless debugging > On > Pair device with pairing code"
+        Run-Adb @("start-server") "Starting adb" | Out-Null
         $pair = $null
-        for ($i = 0; $i -lt 8 -and -not $pair; $i++) { $pair = Find-Mdns "tls-pairing"; if (-not $pair) { Start-Sleep 1 } }
-        if ($pair) { Ok "Found the TV at $pair" }
-        else { $pair = Ask "Type the IP address and port shown on the TV (like 192.168.x.x:37123)" }
-        $code = Ask "Type the 6-digit pairing code shown on the TV"
-        $out = (Adb pair $pair $code) -join " "
-        if ($out -notmatch "Successfully paired") { Fail "Pairing didn't work ($out). Check the code and run the installer again." }
-        Ok "Paired"
+        HideCursor
+        for ($i = 0; $i -lt 40 -and -not $pair; $i++) {
+            if ($i % 5 -eq 0) { $pair = Find-Mdns "tls-pairing" }
+            if (-not $pair) { SpinFrame "Looking for the TV on your network"; Start-Sleep -Milliseconds 150 }
+        }
+        SpinClear; ShowCursor
+        if ($pair) { Done "Found the TV at $pair" }
+        else { $pair = Ask "The IP address and port shown under the pairing code" "like 192.168.x.x:37123" }
+        Rail
+        $code = Ask "The 6-digit pairing code"
+        $out = Run-Adb @("pair", $pair, $code) "Pairing"
+        if ($out -notmatch "Successfully paired") { Fail "Pairing didn't work ($out). Run the installer again and check the code." }
+        Done "Paired with the TV"
         $ip = $pair.Split(":")[0]
         $target = $null
-        for ($i = 0; $i -lt 10 -and -not $target; $i++) {
-            $found = Find-Mdns "tls-connect"
-            if ($found -and $found.StartsWith("${ip}:")) { $target = $found } else { Start-Sleep 1 }
+        HideCursor
+        for ($i = 0; $i -lt 60 -and -not $target; $i++) {
+            if ($i % 5 -eq 0) { $f = Find-Mdns "tls-connect"; if ($f -and $f.StartsWith("${ip}:")) { $target = $f } }
+            if (-not $target) { SpinFrame "Connecting"; Start-Sleep -Milliseconds 150 }
         }
+        SpinClear; ShowCursor
         if (-not $target) {
-            Say "  On the TV, go back to the Wireless debugging screen: it shows 'IP address & Port'."
-            $target = Ask "Type that IP address and port (like ${ip}:41234)"
+            Rail
+            $target = Ask "The IP address and port at the top of the Wireless debugging screen" "like ${ip}:41234"
         }
     } else {
-        Say ""
-        Say "  Turn on 'USB debugging' or 'Network debugging' (some TVs call it 'ADB debugging')."
-        Say "  The TV's IP address is under Settings > Network (like 192.168.x.x)."
-        $ip = Ask "Type the TV's IP address"
+        Info "Turn on USB debugging (or Network / ADB debugging). The TV's IP address is under Settings > Network."
+        Rail
+        $ip = Ask "The TV's IP address" "like 192.168.x.x"
         $target = "${ip}:5555"
     }
-    $out = (Adb connect $target) -join " "
-    if ($out -notmatch "connected") { Fail "Couldn't connect to $target ($out). Is the computer on the same network as the TV?" }
+    $out = Run-Adb @("connect", $target) "Connecting to $target"
+    if ($out -notmatch "connected") { Fail "Couldn't connect to $target ($out). Is this computer on the same network as the TV?" }
     if (-not (Wait-Authorized $target)) { Fail "The TV didn't allow the connection. Run the installer again and choose Allow on the TV." }
     $Script:Serial = $target
-    $model = (Sh "getprop ro.product.model").Trim()
-    $sdk = [int]((Sh "getprop ro.build.version.sdk").Trim())
-    $release = (Sh "getprop ro.build.version.release").Trim()
-    Ok "Connected to $model (Android $release)"
+    $model = Sh "getprop ro.product.model"
+    $sdk = [int](Sh "getprop ro.build.version.sdk")
+    $release = Sh "getprop ro.build.version.release"
+    Done "Connected to $model $($G.Dot) Android $release"
     if ($sdk -lt 28) { Fail "Veil needs Android 9 or newer; this TV has Android $release." }
     return $sdk
 }
 
-# ---- backups -----------------------------------------------------------------------------------
+# ---- Backups ----
 
-function TvId { (Sh "settings get secure android_id").Trim() }
+function TvId { Sh "settings get secure android_id" }
+
+# The TV's own launcher (skipping Veil, setup/recovery screens and the fallback), for backups taken while an
+# older Veil is already installed: "original settings" must never point back at Veil.
+function Get-StockHome {
+    (Sh "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -split "`n" |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -match '^[\w.]+/[\w.$]+$' -and $_ -notmatch [regex]::Escape($Pkg) -and $_ -notmatch '(?i)setup|recovery|fallback' } |
+        Select-Object -First 1
+}
 
 function Backup-Tv($sdk) {
-    $file = "$Home_\tv-backup-$(TvId).txt"
-    if (Test-Path $file) { Ok "The TV's original settings were saved earlier ($file)"; return }
-    Step "Saving the TV's current settings, so everything can be undone"
-    $homeRole = if ($sdk -ge 29) { (Sh "cmd role get-role-holders --user 0 android.app.role.HOME").Trim() } else { "" }
-    $resolved = (Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" -split "`n" | Select-Object -Last 1).Trim()
+    $file = "$Dir\tv-backup-$(TvId).txt"
+    if (Test-Path $file) { Done "The TV's original settings are saved (from an earlier run)"; return }
+    $homeRole = if ($sdk -ge 29) { Sh "cmd role get-role-holders --user 0 android.app.role.HOME" } else { "" }
+    $resolved = ((Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -split "`n" | Select-Object -Last 1).Trim()
+    $saver = Sh "settings get secure screensaver_components"
+    $a11yList = Sh "settings get secure enabled_accessibility_services"
+    $a11yOn = Sh "settings get secure accessibility_enabled"
+    $dnsMode = Sh "settings get global private_dns_mode"
+    $dnsHost = Sh "settings get global private_dns_specifier"
+    # An older Veil is already set up: record the TV's own values instead of Veil's.
+    $stock = Get-StockHome
+    if ($homeRole -match [regex]::Escape($Pkg) -and $stock) { $homeRole = $stock.Split("/")[0] }
+    if ($resolved -match [regex]::Escape($Pkg) -and $stock) { $resolved = $stock }
+    if ($saver -match [regex]::Escape($Pkg)) { $saver = "null" }
+    $a11yList = ($a11yList -split ":" | Where-Object { $_ -and $_ -ne "null" -and $_ -ne $A11y }) -join ":"
+    if (-not $a11yList) { $a11yList = "null"; $a11yOn = "0" }
+    if ((Sh "pm list packages $Pkg") -match "package:" -and $dnsMode -eq "hostname" -and $dnsHost -match "adguard-dns|nextdns") {
+        $dnsMode = "opportunistic"; $dnsHost = "null"   # Veil's own ad blocking was on
+    }
     $lines = @(
-        "model=$((Sh 'getprop ro.product.model').Trim())"
-        "home_role=$homeRole"
-        "home_activity=$resolved"
-        "screensaver_components=$((Sh 'settings get secure screensaver_components').Trim())"
-        "enabled_accessibility_services=$((Sh 'settings get secure enabled_accessibility_services').Trim())"
-        "accessibility_enabled=$((Sh 'settings get secure accessibility_enabled').Trim())"
-        "private_dns_mode=$((Sh 'settings get global private_dns_mode').Trim())"
-        "private_dns_specifier=$((Sh 'settings get global private_dns_specifier').Trim())"
+        "model=$(Sh 'getprop ro.product.model')", "home_role=$homeRole", "home_activity=$resolved",
+        "screensaver_components=$saver", "enabled_accessibility_services=$a11yList", "accessibility_enabled=$a11yOn",
+        "private_dns_mode=$dnsMode", "private_dns_specifier=$dnsHost"
     )
-    New-Item -ItemType Directory -Force $Home_ | Out-Null
+    New-Item -ItemType Directory -Force $Dir | Out-Null
     [IO.File]::WriteAllLines($file, $lines)
-    Ok "Saved to $file"
+    Done "Saved the TV's current settings, so everything can be undone"
 }
 
 function Read-Backup {
-    $file = "$Home_\tv-backup-$(TvId).txt"
+    $file = "$Dir\tv-backup-$(TvId).txt"
     if (-not (Test-Path $file)) { return $null }
     $b = @{}
     foreach ($l in [IO.File]::ReadAllLines($file)) { $i = $l.IndexOf("="); if ($i -gt 0) { $b[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
@@ -154,18 +379,17 @@ function Export-VeilSettings {
     $json = Sh "cat /sdcard/Android/data/$Pkg/files/veil-settings.json"
     Sh "rm /sdcard/Android/data/$Pkg/files/veil-settings.json" | Out-Null
     if ($json -notmatch "veilSettings") { return $null }
-    $file = "$Home_\veil-settings-$(TvId).json"
+    $file = "$Dir\veil-settings-$(TvId).json"
     [IO.File]::WriteAllText($file, $json)
     return $file
 }
 
 function Import-VeilSettings($file) {
     $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file))
-    $r = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.IMPORT_SETTINGS --es b64 $b64"
-    return $r -match "result=1"
+    (Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.IMPORT_SETTINGS --es b64 $b64") -match "result=1"
 }
 
-# ---- install -----------------------------------------------------------------------------------
+# ---- Install / remove ----
 
 function Get-Release {
     $url = if ($env:VEIL_VERSION) { "https://api.github.com/repos/$Repo/releases/tags/v$($env:VEIL_VERSION)" }
@@ -177,112 +401,122 @@ function Get-Release {
 }
 
 function Install-Veil($sdk) {
-    Step "Getting the latest Veil from GitHub"
-    $rel = Get-Release
-    $apk = "$Home_\$($rel.Name)"
-    Invoke-WebRequest $rel.Url -OutFile $apk -UseBasicParsing
-    if ($rel.Sha) {
-        $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLower()
-        if ($hash -ne $rel.Sha.ToLower()) { Remove-Item $apk; Fail "The download was damaged (checksum mismatch). Run the installer again." }
+    Rail
+    if ($env:VEIL_APK) {
+        if (-not (Test-Path $env:VEIL_APK)) { Fail "VEIL_APK points to a file that doesn't exist: $($env:VEIL_APK)" }
+        $apk = $env:VEIL_APK
+        $ver = "test build"
+        Warn "Installing a local test file instead of the GitHub release"
+    } else {
+        $rel = Get-Release
+        $apk = "$Dir\$($rel.Name)"; $ver = $rel.Version
+        Download $rel.Url $apk "Downloading Veil $ver"
+        if ($rel.Sha -and ((Get-FileHash $apk -Algorithm SHA256).Hash.ToLower() -ne $rel.Sha.ToLower())) {
+            Remove-Item $apk; Fail "The download was damaged (checksum mismatch). Run the installer again."
+        }
+        Done "Downloaded Veil $ver $($G.Dot) checksum verified"
     }
-    Ok "Downloaded Veil $($rel.Version) (checksum verified)"
-
     Backup-Tv $sdk
     $installed = (Sh "pm list packages $Pkg") -match "(?m)^package:$([regex]::Escape($Pkg))\s*$"
-    if ($installed) { Say "  Veil is already on this TV." }
-    if (-not (YesNo "Install Veil $($rel.Version) on the TV now?")) { Fail "Stopped. Nothing was installed." }
+    Rail
+    if (-not (Confirm $(if ($installed) { "Update Veil on the TV to $ver?" } else { "Install Veil $ver on the TV?" }))) { Fail "Stopped. Nothing was installed." }
 
-    Step "Installing"
-    $out = (Adb -s $Script:Serial install -r $apk) -join " "
+    $out = Run-Adb @("-s", $Script:Serial, "install", "-r", $apk) "Installing Veil"
     if ($out -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match") {
-        Warn "This TV has an older Veil that was built on another computer. It has to be removed first."
+        Rail
+        Warn "This TV has a Veil that was built on another computer. It has to be replaced."
         $settings = Export-VeilSettings
-        if ($settings) { Ok "Saved its settings ($settings). Sign-ins and API keys are not copied: you'll reconnect them on your phone." }
-        else { Warn "That Veil is too old to save its settings; you'll choose them again on your phone." }
-        if (-not (YesNo "Remove the old Veil and install the official one?")) { Fail "Stopped. The old Veil is still installed." }
-        Adb -s $Script:Serial uninstall $Pkg | Out-Null
-        $out = (Adb -s $Script:Serial install $apk) -join " "
+        if ($settings) { Done "Saved its settings (sign-ins and API keys stay private: you reconnect them on your phone)" }
+        else { Info "That Veil is too old to save its settings; you'll pick them again on your phone." }
+        Rail
+        if (-not (Confirm "Replace it with the official Veil?")) { Fail "Stopped. The old Veil is still installed." }
+        Run-Adb @("-s", $Script:Serial, "uninstall", $Pkg) "Removing the old Veil" | Out-Null
+        $out = Run-Adb @("-s", $Script:Serial, "install", $apk) "Installing Veil"
         if ($out -notmatch "Success") { Fail "Installing failed: $out" }
-        if ($settings -and (Import-VeilSettings $settings)) { Ok "Settings restored" }
+        if ($settings -and (Import-VeilSettings $settings)) { Done "Settings restored" }
     } elseif ($out -match "INSTALL_FAILED_VERSION_DOWNGRADE") {
-        Ok "This TV already has a newer Veil. Nothing to install."
+        Done "This TV already has a newer Veil"
     } elseif ($out -notmatch "Success") {
         Fail "Installing failed: $out"
     }
-    Ok "Veil $($rel.Version) is installed"
+    Done "Veil is installed"
 
-    Step "Setting Veil up (each step can be undone with 'Remove Veil')"
+    HideCursor; SpinFrame "Setting things up"
     Sh "pm grant $Pkg android.permission.WRITE_SECURE_SETTINGS" | Out-Null
     Sh "pm grant $Pkg android.permission.RECORD_AUDIO" | Out-Null
     Sh "appops set $Pkg REQUEST_INSTALL_PACKAGES allow" | Out-Null
     Sh "cmd notification allow_listener $Pkg/$Pkg.MediaListener" | Out-Null
-    Ok "Permissions: ad blocking, music visualizer, now playing, updates"
-
-    $list = (Sh "settings get secure enabled_accessibility_services").Trim()
+    SpinClear; ShowCursor
+    Done "Permissions $($G.Dot) ad blocking, visualizer, now playing, updates"
+    $list = Sh "settings get secure enabled_accessibility_services"
     if ($list -notmatch [regex]::Escape($A11y)) {
         $new = if ($list -eq "" -or $list -eq "null") { $A11y } else { "${list}:$A11y" }
         Sh "settings put secure enabled_accessibility_services $new" | Out-Null
     }
     Sh "settings put secure accessibility_enabled 1" | Out-Null
-    Ok "Home button helper"
-
+    Done "Home button helper"
     if ($sdk -ge 29) { Sh "cmd role add-role-holder --user 0 android.app.role.HOME $Pkg" | Out-Null }
     Sh "cmd package set-home-activity --user 0 $Pkg/.MainActivity" | Out-Null
     Sh "settings put secure screensaver_components $Pkg/$Pkg.VeilDream" | Out-Null
-    Ok "Home screen and screensaver"
-
-    $resolved = Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME"
-    if ($resolved -notmatch $Pkg) { Warn "This TV still opens its own home screen first. Veil takes over when you press Home (a short flash is normal)." }
+    Done "Home screen and screensaver"
+    if ((Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -notmatch [regex]::Escape($Pkg)) {
+        Info "This TV opens its own home screen first; Veil takes over when you press Home (a short flash is normal)."
+    }
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
-
-    Step "Done!"
-    Say "  Veil is open on the TV. Scan the code on the screen with your phone to finish setting it up."
-    Say "  Veil updates itself from now on. To remove it later, run this installer again and choose 'Remove Veil'."
-    Say "  You can turn off Wireless/USB debugging on the TV now if you like; Veil doesn't need it."
+    Rail
+    WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R"
+    WL ""
+    Card @(
+        "Look at your TV: scan the code on the screen",
+        "with your phone to finish setting Veil up.",
+        "",
+        "Veil updates itself from now on. To remove it,",
+        "run this installer again and choose Remove."
+    )
+    WL ""
 }
 
 function Remove-Veil($sdk) {
     $b = Read-Backup
-    if (-not $b) { Warn "No saved settings for this TV on this computer. Veil will be removed and Android picks its defaults." }
-    if (-not (YesNo "Remove Veil from the TV and restore its original settings?" $false)) { Fail "Stopped. Nothing was changed." }
-    Step "Restoring the TV"
+    Rail
+    if (-not $b) { Warn "No saved settings for this TV on this computer; Android will use its defaults." }
+    if (-not (Confirm "Remove Veil and restore the TV's original settings?" $false)) { Fail "Stopped. Nothing was changed." }
+    HideCursor; SpinFrame "Restoring the TV"
     if ($b -and $b.home_role -and $sdk -ge 29) { Sh "cmd role add-role-holder --user 0 android.app.role.HOME $($b.home_role)" | Out-Null }
     if ($b -and $b.home_activity -match "/") { Sh "cmd package set-home-activity --user 0 $($b.home_activity)" | Out-Null }
     if ($b) {
-        foreach ($k in "screensaver_components") {
-            if ($b[$k] -and $b[$k] -ne "null") { Sh "settings put secure $k $($b[$k])" | Out-Null } else { Sh "settings delete secure $k" | Out-Null }
-        }
+        if ($b.screensaver_components -and $b.screensaver_components -ne "null") { Sh "settings put secure screensaver_components $($b.screensaver_components)" | Out-Null }
+        else { Sh "settings delete secure screensaver_components" | Out-Null }
         foreach ($k in "private_dns_mode", "private_dns_specifier") {
             if ($b[$k] -and $b[$k] -ne "null") { Sh "settings put global $k $($b[$k])" | Out-Null } else { Sh "settings delete global $k" | Out-Null }
         }
     }
-    $list = (Sh "settings get secure enabled_accessibility_services").Trim()
-    $left = ($list -split ":" | Where-Object { $_ -and $_ -ne "null" -and $_ -ne $A11y }) -join ":"
+    $left = ((Sh "settings get secure enabled_accessibility_services") -split ":" | Where-Object { $_ -and $_ -ne "null" -and $_ -ne $A11y }) -join ":"
     if ($left) { Sh "settings put secure enabled_accessibility_services $left" | Out-Null }
     else { Sh "settings delete secure enabled_accessibility_services" | Out-Null; Sh "settings put secure accessibility_enabled 0" | Out-Null }
     Sh "cmd notification disallow_listener $Pkg/$Pkg.MediaListener" | Out-Null
-    Adb -s $Script:Serial uninstall $Pkg | Out-Null
-    Ok "Veil is removed and the TV's settings are back"
+    SpinClear; ShowCursor
+    Run-Adb @("-s", $Script:Serial, "uninstall", $Pkg) "Removing Veil" | Out-Null
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
+    Done "Veil is removed and the TV's settings are back"
+    WL "  $Acc$($G.End)$R  ${Txt}All done$R"
+    WL ""
 }
 
-# ---- main --------------------------------------------------------------------------------------
+# ==== Main ===========================================================================================
 
 try {
-    Write-Host ""
-    Write-Host "  veil." -ForegroundColor White
-    Write-Host "  A calmer, private home screen for Android TV" -ForegroundColor DarkGray
-    Write-Host ""
-    Say "  1) Install or update Veil"
-    Say "  2) Remove Veil and restore the TV"
-    $choice = Ask "Choose 1 or 2"
-    if ($choice -notin "1", "2") { Fail "Please run it again and type 1 or 2." }
+    Logo
+    WL "  $Faint$($G.Top)$R  $B${Txt}veil installer$R"
+    Rail
+    $choice = Select-One "What would you like to do?" @("Install or update Veil", "Remove Veil and restore the TV")
+    Rail
     Get-Adb
     $sdk = Connect-Tv
-    if ($choice -eq "1") { Install-Veil $sdk } else { Remove-Veil $sdk }
+    if ($choice -eq 0) { Install-Veil $sdk } else { Remove-Veil $sdk }
 } catch {
-    if ("$_" -ne "stop") { Write-Host ""; Write-Host "  [x] Something went wrong: $_" -ForegroundColor Red }
+    if ("$_" -ne "stop") { WL ""; WL "  $Red$($G.Fail)$R  ${Red}Something went wrong: $_$R"; WL "" }
 } finally {
-    if (Test-Path $Adb) { & $Adb kill-server 2>$null | Out-Null }
-    Write-Host ""
+    ShowCursor; W $R
+    if (Test-Path $AdbExe) { Run-Adb @("kill-server") | Out-Null }
 }

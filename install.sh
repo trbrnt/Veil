@@ -11,6 +11,7 @@
 #     ~/.veil-installer
 #
 # For testing a specific release: VEIL_VERSION=3.0.0 before "bash".
+# For testing a local build: VEIL_APK=/path/to/veil.apk (installed instead of downloading).
 
 set -u
 REPO="trbrnt/Veil"
@@ -102,20 +103,44 @@ connect_tv() {
 
 tv_id() { sh_tv "settings get secure android_id"; }
 
+# The TV's own launcher (skipping Veil, setup/recovery screens and the fallback), for backups taken while an
+# older Veil is already installed: "original settings" must never point back at Veil.
+stock_home() {
+    sh_tv "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" |
+        sed 's/^ *//' | grep -E '^[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+$' | grep -v -F "$PKG" | grep -viE 'setup|recovery|fallback' | head -1
+}
+
 backup_tv() {
     local f; f="$DIR/tv-backup-$(tv_id).txt"
     if [ -f "$f" ]; then ok "The TV's original settings were saved earlier ($f)"; return; fi
     step "Saving the TV's current settings, so everything can be undone"
-    local role=""; [ "$SDK" -ge 29 ] && role=$(sh_tv "cmd role get-role-holders --user 0 android.app.role.HOME")
+    local role="" act saver list on mode host stock
+    [ "$SDK" -ge 29 ] && role=$(sh_tv "cmd role get-role-holders --user 0 android.app.role.HOME")
+    act=$(sh_tv 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' | tail -1)
+    saver=$(sh_tv 'settings get secure screensaver_components')
+    list=$(sh_tv 'settings get secure enabled_accessibility_services')
+    on=$(sh_tv 'settings get secure accessibility_enabled')
+    mode=$(sh_tv 'settings get global private_dns_mode')
+    host=$(sh_tv 'settings get global private_dns_specifier')
+    # An older Veil is already set up: record the TV's own values instead of Veil's.
+    stock=$(stock_home)
+    case "$role" in *"$PKG"*) [ -n "$stock" ] && role="${stock%%/*}" ;; esac
+    case "$act" in *"$PKG"*) [ -n "$stock" ] && act="$stock" ;; esac
+    case "$saver" in *"$PKG"*) saver=null ;; esac
+    list=$(printf '%s' "$list" | tr ':' '\n' | grep -v -x -e "$A11Y" -e null -e '' | paste -sd: -)
+    [ -z "$list" ] && { list=null; on=0; }
+    if sh_tv "pm list packages $PKG" | grep -q "package:" && [ "$mode" = hostname ]; then
+        case "$host" in *adguard-dns*|*nextdns*) mode=opportunistic; host=null ;; esac  # Veil's own ad blocking was on
+    fi
     {
         echo "model=$MODEL"
         echo "home_role=$role"
-        echo "home_activity=$(sh_tv 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' | tail -1)"
-        echo "screensaver_components=$(sh_tv 'settings get secure screensaver_components')"
-        echo "enabled_accessibility_services=$(sh_tv 'settings get secure enabled_accessibility_services')"
-        echo "accessibility_enabled=$(sh_tv 'settings get secure accessibility_enabled')"
-        echo "private_dns_mode=$(sh_tv 'settings get global private_dns_mode')"
-        echo "private_dns_specifier=$(sh_tv 'settings get global private_dns_specifier')"
+        echo "home_activity=$act"
+        echo "screensaver_components=$saver"
+        echo "enabled_accessibility_services=$list"
+        echo "accessibility_enabled=$on"
+        echo "private_dns_mode=$mode"
+        echo "private_dns_specifier=$host"
     } > "$f"
     ok "Saved to $f"
 }
@@ -137,8 +162,13 @@ import_settings() {
 }
 
 install_veil() {
-    step "Getting the latest Veil from GitHub"
     local api json url sha name ver apk out settings=""
+    if [ -n "${VEIL_APK:-}" ]; then
+        [ -f "$VEIL_APK" ] || fail "VEIL_APK points to a file that doesn't exist: $VEIL_APK"
+        apk="$VEIL_APK"; ver="(test file ${apk##*/})"
+        warn "Installing a local test file instead of the GitHub release"
+    else
+    step "Getting the latest Veil from GitHub"
     if [ -n "${VEIL_VERSION:-}" ]; then api="https://api.github.com/repos/$REPO/releases/tags/v$VEIL_VERSION"
     else api="https://api.github.com/repos/$REPO/releases/latest"; fi
     json=$(curl -fsSL -H "Accept: application/vnd.github+json" "$api") || fail "Couldn't reach GitHub"
@@ -150,6 +180,7 @@ install_veil() {
     curl -fsSL "$url" -o "$apk" || fail "Download failed"
     if [ -n "$sha" ] && [ "$(sha256 "$apk")" != "$sha" ]; then rm -f "$apk"; fail "The download was damaged (checksum mismatch). Run the installer again."; fi
     ok "Downloaded Veil $ver (checksum verified)"
+    fi
 
     backup_tv
     sh_tv "pm list packages $PKG" | grep -qx "package:$PKG" && say "Veil is already on this TV."
