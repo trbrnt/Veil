@@ -37,6 +37,23 @@ yesno() { # yesno "question" [default y|n]
     case "$a" in [yYjJ]*) return 0 ;; *) return 1 ;; esac
 }
 sh_tv() { "$ADB" -s "$SERIAL" shell "$1" 2>&1 | tr -d '\r'; }
+# Runs a command with a time limit (macOS has no "timeout"): prints its output, then TIMEOUT if it was stopped.
+# adb can wait forever, for example on a wrong pairing code.
+run_to() {
+    local secs="$1" out pid i=0; shift
+    out=$(mktemp)
+    "$@" > "$out" 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$i" -ge $((secs * 5)) ]; then
+            kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            cat "$out"; rm -f "$out"; echo "TIMEOUT"; return 124
+        fi
+        sleep 0.2; i=$((i + 1))
+    done
+    wait "$pid" 2>/dev/null
+    cat "$out"; rm -f "$out"
+}
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
 get_adb() {
@@ -74,9 +91,17 @@ connect_tv() {
         "$ADB" start-server >/dev/null 2>&1
         pair=""; for i in 1 2 3 4 5 6 7 8; do pair=$(find_mdns tls-pairing); [ -n "$pair" ] && break; sleep 1; done
         if [ -n "$pair" ]; then ok "Found the TV at $pair"; else pair=$(ask "Type the IP address and port shown on the TV (like 192.168.x.x:37123)"); fi
-        code=$(ask "Type the 6-digit pairing code shown on the TV")
-        out=$("$ADB" pair "$pair" "$code" 2>&1)
-        echo "$out" | grep -q "Successfully paired" || fail "Pairing didn't work ($out). Check the code and run the installer again."
+        # A wrong code isn't the end: up to three tries.
+        i=1
+        while :; do
+            code=$(ask "Type the 6-digit pairing code shown on the TV")
+            out=$(run_to 20 "$ADB" pair "$pair" "$code")
+            echo "$out" | grep -q "Successfully paired" && break
+            [ "$i" -ge 3 ] && fail "Pairing didn't work. On the TV, open 'Pair device with pairing code' again and run the installer again."
+            warn "That code didn't work. Check the code on the TV (it changes if the pairing screen was reopened)."
+            found=$(find_mdns tls-pairing); [ -n "$found" ] && pair="$found"   # reopened screen = new port
+            i=$((i + 1))
+        done
         ok "Paired"
         ip="${pair%%:*}"; target=""
         for i in $(seq 1 10); do found=$(find_mdns tls-connect); case "$found" in "$ip":*) target="$found"; break ;; esac; sleep 1; done
@@ -91,7 +116,7 @@ connect_tv() {
         ip=$(ask "Type the TV's IP address")
         target="$ip:5555"
     fi
-    out=$("$ADB" connect "$target" 2>&1)
+    out=$(run_to 15 "$ADB" connect "$target")
     echo "$out" | grep -q "connected" || fail "Couldn't connect to $target ($out). Is the computer on the same network as the TV?"
     wait_authorized "$target" || fail "The TV didn't allow the connection. Run the installer again and choose Allow on the TV."
     SERIAL="$target"
@@ -170,7 +195,15 @@ install_veil() {
     else
     step "Getting the latest Veil from GitHub"
     if [ -n "${VEIL_VERSION:-}" ]; then api="https://api.github.com/repos/$REPO/releases/tags/v$VEIL_VERSION"
-    else api="https://api.github.com/repos/$REPO/releases?per_page=1"; fi   # newest release, betas included
+    else
+        # The highest version among the published releases, betas included (drafts are never listed).
+        local tag
+        tag=$(curl -fsSL -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases?per_page=20" |
+            grep -o '"tag_name": *"v\{0,1\}[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*"' | sed 's/.*"\([^"]*\)"$/\1/' |
+            awk -F. '{ m = $1; sub(/^v/, "", m); printf "%d %s\n", m * 10000 + $2 * 100 + $3, $0 }' | sort -n | tail -1 | cut -d' ' -f2)
+        [ -n "$tag" ] || fail "There's no Veil release on GitHub yet (or GitHub couldn't be reached)."
+        api="https://api.github.com/repos/$REPO/releases/tags/$tag"
+    fi
     json=$(curl -fsSL -H "Accept: application/vnd.github+json" "$api") || fail "Couldn't reach GitHub"
     ver=$(printf '%s' "$json" | grep -o '"tag_name": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
     url=$(printf '%s' "$json" | grep -o '"browser_download_url": *"[^"]*\.apk"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
