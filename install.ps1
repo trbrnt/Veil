@@ -42,6 +42,32 @@ try {
 } catch {}
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
+# The finish chime: three soft bell notes, synthesised here (no sound file). VEIL_QUIET=1 turns it off.
+try {
+    Add-Type -Namespace VeilUi -Name Chime -MemberDefinition @'
+public static void Play() {
+    int rate = 22050, n = (int)(rate * 1.6);
+    var ms = new System.IO.MemoryStream(); var w = new System.IO.BinaryWriter(ms);
+    w.Write("RIFF".ToCharArray()); w.Write(36 + n * 2); w.Write("WAVEfmt ".ToCharArray()); w.Write(16);
+    w.Write((short)1); w.Write((short)1); w.Write(rate); w.Write(rate * 2); w.Write((short)2); w.Write((short)16);
+    w.Write("data".ToCharArray()); w.Write(n * 2);
+    double[] f = { 659.25, 987.77, 1318.51 }; double[] at = { 0.0, 0.11, 0.22 };
+    for (int i = 0; i < n; i++) {
+        double t = (double)i / rate, v = 0;
+        for (int k = 0; k < 3; k++) {
+            double u = t - at[k]; if (u < 0) continue;
+            double env = System.Math.Exp(-u * 4.2) * System.Math.Min(1.0, u * 300);
+            v += env * (System.Math.Sin(2 * System.Math.PI * f[k] * u) + 0.25 * System.Math.Sin(4 * System.Math.PI * f[k] * u) + 0.08 * System.Math.Sin(6.01 * System.Math.PI * f[k] * u)) * 0.2;
+        }
+        w.Write((short)(System.Math.Max(-1.0, System.Math.Min(1.0, v)) * 26000));
+    }
+    ms.Position = 0;
+    new System.Media.SoundPlayer(ms).Play();
+}
+'@ -ErrorAction SilentlyContinue
+} catch {}
+function Chime { if (-not $env:VEIL_QUIET) { try { [VeilUi.Chime]::Play() } catch {} } }
+
 $E = [char]27
 function Rgb($r, $g, $b) { "$E[38;2;${r};${g};${b}m" }
 $R = "$E[0m"; $B = "$E[1m"
@@ -167,6 +193,21 @@ function Logo {
     ShowCursor
 }
 
+# While the first menu waits, a light sweeps across the logo every few seconds. It's drawn in place at the
+# top of the screen, so only while nothing has scrolled.
+$Script:Idle = $null; $Script:Tick = 0
+function Living-Logo {
+    $Script:Tick++
+    $t = $Script:Tick % 110
+    if ($t -gt 24) { return }
+    try {
+        if ([Console]::WindowTop -ne 0 -or [Console]::CursorTop -ge [Console]::WindowHeight - 1) { return }
+        W "${E}7$E[2;1H"
+        Logo-Frame $(if ($t -eq 24) { -100 } else { -8 + $t * 2.3 })
+        W "${E}8"
+    } catch {}
+}
+
 # Section headers: the step number in a solid lime chip, then the title.
 $Script:Steps = 4
 function Section([int]$n, [string]$title) {
@@ -191,6 +232,7 @@ function Select-One($question, [string[]]$options, [int]$selected = 0) {
     }
     & $draw
     while ($true) {
+        if ($Script:Idle) { while (-not [Console]::KeyAvailable) { & $Script:Idle; Start-Sleep -Milliseconds 40 } }
         $k = [Console]::ReadKey($true)
         if ($k.Key -eq "Enter") { break }
         if ($k.Key -in "UpArrow", "LeftArrow") { $selected = ($selected - 1 + $options.Count) % $options.Count }
@@ -412,6 +454,69 @@ function Elapsed {
 
 # ==== The TV =========================================================================================
 
+# A small card about the TV that was found, with a glowing TV icon.
+function Device-Card($model, $release) {
+    $name = Sh "settings get global device_name"
+    if (-not $name -or $name -eq "null" -or $name -eq $model) { $name = $model; $sub = "" } else { $sub = $model }
+    $size = ""; if ((Sh "wm size") -match "(\d+)x(\d+)") { $size = "$($Matches[1])$([char]0xD7)$($Matches[2])" }
+    $screen = ""; for ($q = 0; $q -lt 9; $q++) { $screen += (RgbA (Mix $cLime $cTeal ($q / 8))) + [char]0x2588 }
+    $icon = @(
+        "$Faint$($G.TL)$([string]$G.Line * 11)$($G.TR)$R",
+        "$Faint$($G.V)$R $screen$R $Faint$($G.V)$R",
+        "$Faint$($G.V)$R $screen$R $Faint$($G.V)$R",
+        "$Faint$($G.BL)$([string]$G.Line * 4)$([char]0x252C)$($G.Line)$([char]0x252C)$([string]$G.Line * 4)$($G.BR)$R",
+        "    $Faint$([string][char]0x2550 * 5)$R   "
+    )
+    $info = @(
+        "$B$Txt$name$R",
+        $(if ($sub) { "$Dim$sub$R" } else { "" }),
+        "${Txt}Android $release$R" + $(if ($size) { "  $Faint$($G.Dot)$R  $Txt$size$R" } else { "" }),
+        "${Green}$($G.On)$R ${Dim}connected over Wi-Fi$R",
+        ""
+    )
+    for ($i = 0; $i -lt 5; $i++) { WL "  $Faint$($G.Bar)$R    $($icon[$i])   $($info[$i])"; Start-Sleep -Milliseconds 25 }
+}
+
+# A live look at the TV: a screenshot drawn as colour pixel art (two pixels per character, using half blocks).
+function Peek-Tv {
+    try {
+        Add-Type -AssemblyName System.Drawing
+        HideCursor
+        for ($i = 0; $i -lt 22; $i++) { SpinFrame "Waiting for Veil to open"; Start-Sleep -Milliseconds 120 }
+        SpinClear; ShowCursor
+        $remote = "/data/local/tmp/veil-peek.png"; $file = "$Dir\peek.png"
+        Run-Adb @("-s", $Script:Serial, "shell", "screencap -p $remote") "Taking a peek at your TV" | Out-Null
+        Run-Adb @("-s", $Script:Serial, "pull", $remote, $file) "Taking a peek at your TV" | Out-Null
+        Sh "rm $remote" | Out-Null
+        if (-not (Test-Path $file)) { return }
+        $img = [Drawing.Image]::FromFile($file)
+        $cols = 64; $px = [int]([Math]::Round($cols * $img.Height / $img.Width / 2) * 2)
+        $bmp = New-Object Drawing.Bitmap $cols, $px
+        $g = [Drawing.Graphics]::FromImage($bmp)
+        $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $g.DrawImage($img, 0, 0, $cols, $px)
+        $g.Dispose(); $img.Dispose(); Remove-Item $file -ErrorAction SilentlyContinue
+        $half = [char]0x2580
+        WL "  $Faint$($G.Bar)$R"
+        WL "  $Faint$($G.Bar)$R  $(Grad "Live from your TV" $cLime $cTeal)"
+        WL "  $Faint$($G.Bar)$R  $(Grad ("$($G.TL)" + ([string]$G.Line * $cols) + "$($G.TR)") $cLime $cTeal)"
+        HideCursor
+        for ($y = 0; $y -lt $px; $y += 2) {
+            $sb = New-Object Text.StringBuilder
+            [void]$sb.Append("  $Faint$($G.Bar)$R  $(RgbA $cLime)$($G.V)")
+            for ($x = 0; $x -lt $cols; $x++) {
+                $a = $bmp.GetPixel($x, $y); $b = $bmp.GetPixel($x, $y + 1)
+                [void]$sb.Append("$E[38;2;$($a.R);$($a.G);$($a.B)m$E[48;2;$($b.R);$($b.G);$($b.B)m$half")
+            }
+            [void]$sb.Append("$R$(RgbA $cTeal)$($G.V)$R")
+            WL $sb.ToString(); Start-Sleep -Milliseconds 18
+        }
+        WL "  $Faint$($G.Bar)$R  $(Grad ("$($G.BL)" + ([string]$G.Line * $cols) + "$($G.BR)") $cLime $cTeal)"
+        ShowCursor
+        $bmp.Dispose()
+    } catch { SpinClear; ShowCursor }
+}
+
 function Get-Adb {
     if (Test-Path $AdbExe) { Done "Google's adb tool is ready"; return }
     New-Item -ItemType Directory -Force $Dir | Out-Null
@@ -489,7 +594,8 @@ function Connect-Tv {
     $Script:Model = $model
     $sdk = [int](Sh "getprop ro.build.version.sdk")
     $release = Sh "getprop ro.build.version.release"
-    Done "Connected to $model $($G.Dot) Android $release"
+    Done "Connected"
+    Device-Card $model $release
     if ($sdk -lt 28) { Fail "Veil needs Android 9 or newer; this TV has Android $release." }
     return $sdk
 }
@@ -636,13 +742,16 @@ function Install-Veil($sdk) {
         Info "This TV opens its own home screen first; Veil takes over when you press Home (a short flash is normal)."
     }
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
+    $took = Elapsed
+    Peek-Tv
     Rail
-    WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $(Elapsed)$R"
+    WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $took$R"
     WL ""
+    Chime
     Burst
     Card @(
         "*Veil is ready",
-        "Installed on your $($Script:Model) in $(Elapsed).",
+        "Installed on your $($Script:Model) in $took.",
         "",
         "Look at your TV: scan the code on the screen",
         "with your phone to finish setting Veil up.",
@@ -690,7 +799,9 @@ try {
     Logo
     WL "  $Faint$($G.Top)$R  $B${Txt}veil installer$R"
     Rail
+    $Script:Idle = { Living-Logo }
     $choice = Select-One "What would you like to do?" @("Install or update Veil", "Remove Veil and restore the TV")
+    $Script:Idle = $null; $Script:Tick = 23; Living-Logo   # leave it clean
     $Script:Steps = if ($choice -eq 0) { 4 } else { 3 }
     Section 1 "Prepare"
     Get-Adb
