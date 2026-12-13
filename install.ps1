@@ -419,7 +419,7 @@ function Install-Veil($sdk) {
     Backup-Tv $sdk
     $installed = (Sh "pm list packages $Pkg") -match "(?m)^package:$([regex]::Escape($Pkg))\s*$"
     Rail
-    if (-not (Confirm $(if ($installed) { "Update Veil on the TV to $ver?" } else { "Install Veil $ver on the TV?" }))) { Fail "Stopped. Nothing was installed." }
+    if (-not (Confirm $(if ($installed) { "Update Veil on the TV to ${ver}?" } else { "Install Veil $ver on the TV?" }))) { Fail "Stopped. Nothing was installed." }
 
     $out = Run-Adb @("-s", $Script:Serial, "install", "-r", $apk) "Installing Veil"
     if ($out -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match") {
