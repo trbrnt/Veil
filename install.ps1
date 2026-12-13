@@ -657,6 +657,61 @@ function Get-SetupUrl([int]$tries = 70) {
     return $null
 }
 
+# Waits while the phone setup is open, with a live checklist read from the TV's setup page (the same
+# /api/state the phone uses). Ends when the TV closes its setup screen (Finish on the phone, or Skip on the
+# TV), or when Enter is pressed. Returns "done" or "left".
+function Wait-PhoneSetup($url) {
+    $base = $url.Substring(0, $url.IndexOf("/?")); $key = ($url -split "k=", 2)[1]
+    $state = $null; $task = $null; $last = [DateTime]::MinValue; $drawn = 0
+    $mark = { param($ok) if ($ok) { "$Green$($G.On)$R" } else { "$Faint$($G.Off)$R" } }
+    HideCursor
+    try {
+        while ($true) {
+            $enter = $false; try { $enter = [Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq "Enter" } catch {}
+            if ($enter) { return "left" }
+            if ($task -and $task.IsCompleted) {
+                if ($task.Status -eq "RanToCompletion") { try { $state = $task.Result | ConvertFrom-Json } catch {} }
+                elseif ((Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.SETUP_URL") -notmatch "result=1") { return "done" }
+                $task = $null
+            }
+            if (-not $task -and ((Get-Date) - $last).TotalMilliseconds -gt 1500) {
+                $wc = New-Object Net.WebClient; $wc.Encoding = [Text.Encoding]::UTF8; $wc.Headers.Add("X-Veil-Key", $key)
+                $task = $wc.DownloadStringTaskAsync("$base/api/state"); $last = Get-Date
+            }
+            $rows = @()
+            if ($state) {
+                $tr = $state.tracker
+                $svc = ($tr.services | Where-Object { $_.id -eq $tr.service } | Select-Object -First 1).title
+                $trv = if ($tr.connected) { "$svc, signed in" } elseif ($tr.code) { "signing in to $svc..." } else { "not yet" }
+                $tm = $state.tmdb
+                $tmv = if ($tm.connected) { $(if ($tm.user) { "signed in as $($tm.user)" } else { "signed in" }) } else { "optional" }
+                $pl = ($state.player.players | Where-Object { $_.id -eq $state.player.id } | Select-Object -First 1).title
+                $dn = $state.dns
+                $dnv = if ($dn.on) { $(if ($dn.provider -eq "nextdns") { "NextDNS, on" } else { "AdGuard, on" }) } else { "off" }
+                $th = ($state.themes | Where-Object { $_.id -eq $state.theme } | Select-Object -First 1).name
+                $items = @(@([bool]$tr.connected, "Continue Watching", $trv), @([bool]$tm.connected, "TMDB account", $tmv),
+                    @([bool]$pl, "Plays shows with", "$pl"), @([bool]$dn.on, "Ad blocking", $dnv), @($true, "Theme", "$th"))
+                foreach ($it in $items) {
+                    $rows += "  $Faint$($G.Bar)$R     $(& $mark $it[0])  $Txt$($it[1].PadRight(19))$R$(if ($it[0]) { $Txt } else { $Dim })$($it[2])$R"
+                }
+            } else { $rows += "  $Faint$($G.Bar)$R     ${Dim}Opening the setup page...$R" }
+            $Script:Frame++
+            $rows += "  $Faint$($G.Bar)$R"
+            $rows += "  $(SpinDots) $(Shimmer "Finish on your phone, Veil is waiting")  ${Faint}Enter to skip$R"
+            $out = New-Object Text.StringBuilder
+            if ($drawn) { [void]$out.Append("$E[${drawn}A") }
+            foreach ($l in $rows) { [void]$out.Append("`r$E[2K$l`n") }
+            if ($drawn -gt $rows.Count) { [void]$out.Append("$E[0J") }
+            W $out.ToString(); $drawn = $rows.Count
+            Start-Sleep -Milliseconds 110
+        }
+    } finally {
+        # Keep the checklist, drop the waiting line.
+        if ($drawn) { W "$E[2A`r$E[0J" }
+        ShowCursor
+    }
+}
+
 # The setup address as a QR code (dark on light, with a quiet zone), with the instructions beside it.
 function Show-SetupQr($url) {
     $m = $null; try { $m = [VeilUi.Qr]::Encode($url) } catch {}
@@ -929,13 +984,21 @@ function Install-Veil($sdk) {
     $url = Get-SetupUrl $(if ($Script:ExpectSetup -or $setupAsked) { 70 } else { 20 })
     $qr = $false
     if ($url) { $qr = Show-SetupQr $url }
+    $finished = $null
+    if ($qr) {
+        Rail
+        $finished = Wait-PhoneSetup $url
+        if ($finished -eq "done") { Done "Phone setup finished" } else { Info "You can finish the setup on your phone any time; the TV keeps the code on screen." }
+        $took = Elapsed
+    }
     $Script:StepAt = $Script:StepNames.Count + 1; Draw-Header
     Rail
     WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $took$R"
     WL ""
     Chime
     Burst
-    $next = if ($qr) { @("Scan the code above to choose your tracker,", "ad blocking, theme and more.") }
+    $next = if ($finished -eq "done") { @("Everything is set up. Pick up the remote", "and enjoy your new home screen.") }
+            elseif ($qr) { @("Scan the code above, or the one on the TV,", "to finish choosing your tracker, theme and more.") }
             elseif ($Script:ExpectSetup -or $setupAsked) { @("Look at your TV: scan the code on the screen", "with your phone to finish setting Veil up.") }
             else { @("Your settings and sign-ins are as they were.", "Open the Veil menu > Set up from your phone to change them.") }
     Card (@("*Veil is ready", "Installed on your $($Script:Model) in $took.", "") + $next + @("", "Veil updates itself from now on. To remove it,", "run this installer again and choose Remove."))
