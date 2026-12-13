@@ -52,6 +52,19 @@ $Faint = Rgb 72 78 92
 $Red = Rgb 255 128 116
 $Amber = Rgb 255 200 96
 $Green = Rgb 123 228 149
+$cLime = @(217, 255, 107); $cTeal = @(94, 240, 194); $cWhite = @(255, 255, 255); $cSilver = @(150, 156, 170)
+function Mix($a, $b, [double]$t) {
+    if ($t -lt 0) { $t = 0 } elseif ($t -gt 1) { $t = 1 }
+    @([int]($a[0] + ($b[0] - $a[0]) * $t), [int]($a[1] + ($b[1] - $a[1]) * $t), [int]($a[2] + ($b[2] - $a[2]) * $t))
+}
+function RgbA($c) { Rgb $c[0] $c[1] $c[2] }
+# Text with a colour gradient across it.
+function Grad([string]$text, $c1, $c2) {
+    $sb = New-Object Text.StringBuilder; $n = [Math]::Max(1, $text.Length - 1)
+    for ($i = 0; $i -lt $text.Length; $i++) { [void]$sb.Append((RgbA (Mix $c1 $c2 ($i / $n)))).Append($text[$i]) }
+    $sb.Append($R).ToString()
+}
+function Spaced([string]$t) { ($t.ToUpper().ToCharArray() -join " ") }
 
 $G = @{
     Top = [char]0x250C; Bar = [char]0x2502; End = [char]0x2514; Line = [char]0x2500; Heavy = [char]0x2501
@@ -72,40 +85,66 @@ function Done($t) { WL "  $Green$($G.Done)$R  $Txt$t$R" }
 function Warn($t) { WL "  $Amber$($G.Warn)$R  $Amber$t$R" }
 function Fail($t) { WL "  $Faint$($G.Bar)$R"; WL "  $Red$($G.Fail)$R  $Red$t$R"; WL "  $Faint$($G.End)$R"; throw "stop" }
 
-function Logo {
-    # "VEIL" in block letters (# = full block, the rest are box-drawing pieces), plus Veil's lime full stop.
-    $map = @{ '#' = [char]0x2588; '7' = [char]0x2557; '|' = [char]0x2551; 'F' = [char]0x2554; '=' = [char]0x2550; 'J' = [char]0x255D; 'L' = [char]0x255A }
-    $rows = @(
-        "##7   ##7#######7##7##7         ",
-        "##|   ##|##F====J##|##|         ",
-        "##|   ##|#####7  ##|##|         ",
-        "L##7 ##FJ##F==J  ##|##|         ",
-        " L####FJ #######7##|#######7 ##7",
-        "  L===J  L======JL=JL======J L=J"
-    )
-    # Metallic white fading to silver, top to bottom; the full stop in the accent.
-    $shades = @(@(250, 251, 253), @(232, 235, 241), @(210, 215, 225), @(186, 192, 205), @(160, 167, 182), @(120, 127, 143))
-    WL ""
-    for ($i = 0; $i -lt $rows.Count; $i++) {
-        $s = $shades[$i]; $c = Rgb $s[0] $s[1] $s[2]
-        $line = "    "
-        $chars = $rows[$i].ToCharArray()
+# "VEIL" in block letters (# = full block, the rest are box-drawing pieces), plus Veil's lime full stop.
+$LogoMap = @{ '#' = [char]0x2588; '7' = [char]0x2557; '|' = [char]0x2551; 'F' = [char]0x2554; '=' = [char]0x2550; 'J' = [char]0x255D; 'L' = [char]0x255A }
+$LogoRows = @(
+    "##7   ##7#######7##7##7         ",
+    "##|   ##|##F====J##|##|         ",
+    "##|   ##|#####7  ##|##|         ",
+    "L##7 ##FJ##F==J  ##|##|         ",
+    " L####FJ #######7##|#######7 ##7",
+    "  L===J  L======JL=JL======J L=J"
+)
+$LogoShades = @(@(250, 251, 253), @(232, 235, 241), @(210, 215, 225), @(186, 192, 205), @(160, 167, 182), @(120, 127, 143))
+
+# One frame of the logo; $hi is where the diagonal light sweep is (far away = no sweep).
+function Logo-Frame([double]$hi) {
+    $sb = New-Object Text.StringBuilder
+    for ($i = 0; $i -lt $LogoRows.Count; $i++) {
+        [void]$sb.Append("    ")
+        $chars = $LogoRows[$i].ToCharArray()
         for ($j = 0; $j -lt $chars.Length; $j++) {
-            $ch = [string]$chars[$j]; $out = if ($map.ContainsKey($ch)) { $map[$ch] } else { $ch }
-            $line += if ($j -ge 29) { "$Acc$out" } else { "$c$out" }
+            $ch = [string]$chars[$j]
+            if ($ch -eq " ") { [void]$sb.Append(" "); continue }
+            $base = if ($j -ge 29) { $cLime } else { $LogoShades[$i] }
+            $d = [Math]::Abs(($j + $i * 1.6) - $hi)
+            $col = if ($d -lt 5) { Mix $base $(if ($j -ge 29) { $cWhite } else { @(236, 255, 190) }) (1 - $d / 5) } else { $base }
+            [void]$sb.Append((RgbA $col)).Append($LogoMap[$ch])
         }
-        WL "$line$R"
+        [void]$sb.Append($R).Append("`n")
     }
+    W $sb.ToString()
+}
+
+function Logo {
+    HideCursor
     WL ""
-    WL "    ${Txt}A calmer, private home screen for Android TV$R"
+    $h = $LogoRows.Count
+    for ($hi = -8; $hi -le 46; $hi += 2.5) { Logo-Frame $hi; W "$E[${h}A"; Start-Sleep -Milliseconds 14 }
+    Logo-Frame -100
+    WL ""
+    # The tagline types itself out.
+    $tag = "A calmer, private home screen for Android TV"
+    W "    $Txt"
+    for ($k = 0; $k -lt $tag.Length; $k += 2) { W $tag.Substring($k, [Math]::Min(2, $tag.Length - $k)); Start-Sleep -Milliseconds 10 }
+    WL $R
     WL "    ${Dim}installer $($G.Dot) open source $($G.Dot) github.com/trbrnt/Veil$R"
-    # A thin lime-to-teal rule.
-    $rule = "    "; $n = 44
-    for ($k = 0; $k -lt $n; $k++) {
-        $t = $k / ($n - 1)
-        $rule += (Rgb ([int](217 + (94 - 217) * $t)) ([int](255 + (240 - 255) * $t)) ([int](107 + (194 - 107) * $t))) + $G.Heavy
-    }
-    WL ""; WL "$rule$R"; WL ""
+    WL ""
+    # A lime-to-teal rule that draws itself.
+    W "    "; $n = 44
+    for ($k = 0; $k -lt $n; $k++) { W ((RgbA (Mix $cLime $cTeal ($k / ($n - 1)))) + $G.Heavy); if ($k % 4 -eq 3) { Start-Sleep -Milliseconds 8 } }
+    WL $R; WL ""
+    ShowCursor
+}
+
+# "02 / 04  C O N N E C T" between the parts of the run.
+$Script:Steps = 4
+function Section([int]$n, [string]$title) {
+    $label = Spaced $title
+    $tail = [string]$G.Line * [Math]::Max(3, 46 - $label.Length)
+    WL "  $Faint$($G.Bar)$R"
+    WL "  $Faint$([char]0x251C)$($G.Line)$R $B$Acc$('{0:D2}' -f $n)$R$Faint / $('{0:D2}' -f $Script:Steps)$R  $B$(Grad $label $cWhite @(170, 177, 192))  $Faint$tail$R"
+    WL "  $Faint$($G.Bar)$R"
 }
 
 # ---- Questions ----
@@ -185,11 +224,27 @@ function Pause-Until($text) {
 
 # ---- Waiting ----
 
-$Spin = @("$($G.On)$($G.Dot)$($G.Dot)", "$($G.Dot)$($G.On)$($G.Dot)", "$($G.Dot)$($G.Dot)$($G.On)", "$($G.Dot)$($G.On)$($G.Dot)")
 $Script:Frame = 0
+# Three dots with a lime pulse bouncing through them.
+function SpinDots {
+    $pos = @(0, 1, 2, 1)[[int]($Script:Frame / 2) % 4]
+    $s = ""
+    for ($i = 0; $i -lt 3; $i++) { $s += if ($i -eq $pos) { "$Acc$($G.On)" } elseif ([Math]::Abs($i - $pos) -eq 1) { "$(Rgb 120 150 80)$($G.Dot)" } else { "$Faint$($G.Dot)" } }
+    $s + $R
+}
+# The label with a light sweeping through it.
+function Shimmer([string]$text) {
+    $pos = ($Script:Frame % ($text.Length + 14)) - 5
+    $sb = New-Object Text.StringBuilder
+    for ($k = 0; $k -lt $text.Length; $k++) {
+        $d = [Math]::Abs($k - $pos)
+        [void]$sb.Append((RgbA (Mix $cSilver $cWhite $(if ($d -lt 5) { 1 - $d / 5 } else { 0 })))).Append($text[$k])
+    }
+    $sb.Append($R).ToString()
+}
 function SpinFrame($text) {
     $Script:Frame++
-    W "`r$E[2K  $Acc$($Spin[$Script:Frame % 4])$R $Txt$text$R"
+    W "`r$E[2K  $(SpinDots) $(Shimmer $text)"
 }
 function SpinClear { W "`r$E[2K" }
 
@@ -225,17 +280,32 @@ function Download($url, $file, $label) {
                 $bar = "$Acc" + ([string]$G.Heavy * $fill) + "$Faint" + ([string]$G.Line * ($w - $fill)) + $R
                 $mb = "{0:N1} / {1:N1} MB" -f ($done / 1MB), ($total / 1MB)
                 $Script:Frame++
-                W "`r$E[2K  $Acc$($Spin[$Script:Frame % 4])$R $Txt$label$R  $bar  $Dim$([int]($f * 100))%  $mb$R"
+                $bar = ""
+                for ($q = 0; $q -lt $w; $q++) { $bar += if ($q -lt $fill) { (RgbA (Mix $cLime $cTeal ($q / ($w - 1)))) + $G.Heavy } else { "$Faint$($G.Line)" } }
+                W "`r$E[2K  $(SpinDots) $(Shimmer $label)  $bar$R  $Txt$([int]($f * 100))%$R  $Dim$mb$R"
             }
         }
     } finally { $fs.Close(); $in.Close(); $res.Close(); SpinClear; ShowCursor }
 }
 
+# A box with a lime-to-teal frame. Lines starting with "*" are headings (spaced capitals, gradient).
 function Card([string[]]$lines) {
-    $w = ($lines | Measure-Object -Property Length -Maximum).Maximum + 4
-    WL "     $Faint$($G.TL)$([string]$G.Line * $w)$($G.TR)$R"
-    foreach ($l in $lines) { WL "     $Faint$($G.V)$R  $Txt$($l.PadRight($w - 2))$Faint$($G.V)$R" }
-    WL "     $Faint$($G.BL)$([string]$G.Line * $w)$($G.BR)$R"
+    $shown = $lines | ForEach-Object { if ($_.StartsWith("*")) { Spaced $_.Substring(1) } else { $_ } }
+    $w = ($shown | Measure-Object -Property Length -Maximum).Maximum + 6
+    HideCursor
+    WL "     $(Grad ("$($G.TL)" + ([string]$G.Line * $w) + "$($G.TR)") $cLime $cTeal)"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $t = $shown[$i]; $pad = " " * ($w - 3 - $t.Length)
+        $body = if ($lines[$i].StartsWith("*")) { "$B$(Grad $t $cLime $cTeal)" } else { "$Txt$t$R" }
+        WL "     $(RgbA $cLime)$($G.V)$R   $body$pad$(RgbA $cTeal)$($G.V)$R"
+        Start-Sleep -Milliseconds 30
+    }
+    WL "     $(Grad ("$($G.BL)" + ([string]$G.Line * $w) + "$($G.BR)") $cLime $cTeal)"
+    ShowCursor
+}
+function Elapsed {
+    $t = (Get-Date) - $Script:Started
+    if ($t.TotalMinutes -ge 1) { "{0} min {1} s" -f [int][Math]::Floor($t.TotalMinutes), $t.Seconds } else { "{0} s" -f [int]$t.TotalSeconds }
 }
 
 # ==== The TV =========================================================================================
@@ -269,7 +339,6 @@ function Wait-Authorized($target) {
 }
 
 function Connect-Tv {
-    Rail
     Info "On the TV, open Settings > Developer options (often under System or Device Preferences)."
     Info "Not there? Settings > System > About, then click 'Build' 7 times."
     Rail
@@ -401,7 +470,7 @@ function Get-Release {
 }
 
 function Install-Veil($sdk) {
-    Rail
+    Section 3 "Install"
     if ($env:VEIL_APK) {
         if (-not (Test-Path $env:VEIL_APK)) { Fail "VEIL_APK points to a file that doesn't exist: $($env:VEIL_APK)" }
         $apk = $env:VEIL_APK
@@ -441,6 +510,7 @@ function Install-Veil($sdk) {
     }
     Done "Veil is installed"
 
+    Section 4 "Set up"
     HideCursor; SpinFrame "Setting things up"
     Sh "pm grant $Pkg android.permission.WRITE_SECURE_SETTINGS" | Out-Null
     Sh "pm grant $Pkg android.permission.RECORD_AUDIO" | Out-Null
@@ -464,9 +534,11 @@ function Install-Veil($sdk) {
     }
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
     Rail
-    WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R"
+    WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $(Elapsed)$R"
     WL ""
     Card @(
+        "*Veil is ready",
+        "",
         "Look at your TV: scan the code on the screen",
         "with your phone to finish setting Veil up.",
         "",
@@ -478,7 +550,7 @@ function Install-Veil($sdk) {
 
 function Remove-Veil($sdk) {
     $b = Read-Backup
-    Rail
+    Section 3 "Restore"
     if (-not $b) { Warn "No saved settings for this TV on this computer; Android will use its defaults." }
     if (-not (Confirm "Remove Veil and restore the TV's original settings?" $false)) { Fail "Stopped. Nothing was changed." }
     HideCursor; SpinFrame "Restoring the TV"
@@ -506,12 +578,18 @@ function Remove-Veil($sdk) {
 # ==== Main ===========================================================================================
 
 try {
+    $Script:Started = Get-Date
+    try { $Host.UI.RawUI.WindowTitle = "Veil installer" } catch {}
+    try { Clear-Host } catch {}
+    W "$E[2J$E[3J$E[H"
     Logo
     WL "  $Faint$($G.Top)$R  $B${Txt}veil installer$R"
     Rail
     $choice = Select-One "What would you like to do?" @("Install or update Veil", "Remove Veil and restore the TV")
-    Rail
+    $Script:Steps = if ($choice -eq 0) { 4 } else { 3 }
+    Section 1 "Prepare"
     Get-Adb
+    Section 2 "Connect to your TV"
     $sdk = Connect-Tv
     if ($choice -eq 0) { Install-Veil $sdk } else { Remove-Veil $sdk }
 } catch {
