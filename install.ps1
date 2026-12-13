@@ -66,6 +66,96 @@ public static void Play() {
 }
 '@ -ErrorAction SilentlyContinue
 } catch {}
+# QR codes for the phone setup address, drawn in the terminal.
+try {
+    Add-Type -Namespace VeilUi -Name Qr -MemberDefinition @'
+// Minimal QR encoder: byte mode, error correction L, versions 1-5 (single block), mask 0.
+public static bool[,] Encode(string text) {
+    byte[] data = System.Text.Encoding.UTF8.GetBytes(text);
+    int[] cap = { 0, 19, 34, 55, 80, 108 };   // data codewords (L)
+    int[] ecw = { 0, 7, 10, 15, 20, 26 };     // EC codewords (L)
+    int ver = 1;
+    while (ver <= 5 && data.Length + 2 > cap[ver]) ver++;
+    if (ver > 5) return null;
+    // Bits: mode 0100, 8-bit length, data, terminator, pad.
+    var bits = new System.Collections.Generic.List<bool>();
+    System.Action<int, int> put = (v, n) => { for (int i = n - 1; i >= 0; i--) bits.Add(((v >> i) & 1) == 1); };
+    put(4, 4); put(data.Length, 8);
+    foreach (byte b in data) put(b, 8);
+    int capBits = cap[ver] * 8;
+    put(0, System.Math.Min(4, capBits - bits.Count));
+    while (bits.Count % 8 != 0) bits.Add(false);
+    for (int p = 0; bits.Count < capBits; p++) put(p % 2 == 0 ? 0xEC : 0x11, 8);
+    byte[] cw = new byte[cap[ver] + ecw[ver]];
+    for (int i = 0; i < cap[ver]; i++) { int v = 0; for (int j = 0; j < 8; j++) v = (v << 1) | (bits[i * 8 + j] ? 1 : 0); cw[i] = (byte)v; }
+    // Reed-Solomon.
+    int deg = ecw[ver];
+    byte[] div = new byte[deg]; div[deg - 1] = 1; int root = 1;
+    for (int i = 0; i < deg; i++) {
+        for (int j = 0; j < deg; j++) { div[j] = Mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; }
+        root = Mul(root, 2);
+    }
+    byte[] rem = new byte[deg];
+    for (int i = 0; i < cap[ver]; i++) {
+        int f = cw[i] ^ rem[0];
+        System.Array.Copy(rem, 1, rem, 0, deg - 1); rem[deg - 1] = 0;
+        for (int j = 0; j < deg; j++) rem[j] ^= Mul(div[j], f);
+    }
+    System.Array.Copy(rem, 0, cw, cap[ver], deg);
+
+    int size = 17 + 4 * ver;
+    var m = new bool[size, size]; var fn = new bool[size, size];   // [y, x]
+    System.Action<int, int, bool> set = (x, y, d) => { m[y, x] = d; fn[y, x] = true; };
+    for (int i = 0; i < size; i++) { set(6, i, i % 2 == 0); set(i, 6, i % 2 == 0); }
+    int[,] centers = { { 3, 3 }, { size - 4, 3 }, { 3, size - 4 } };
+    for (int k = 0; k < 3; k++)
+        for (int dy = -4; dy <= 4; dy++) for (int dx = -4; dx <= 4; dx++) {
+            int x = centers[k, 0] + dx, y = centers[k, 1] + dy;
+            if (x < 0 || y < 0 || x >= size || y >= size) continue;
+            int d = System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dy));
+            set(x, y, d != 2 && d != 4);
+        }
+    if (ver >= 2) {
+        int a = 4 * ver + 10;
+        for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++)
+            set(a + dx, a + dy, System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dy)) != 1);
+    }
+    // Format: level L (01), mask 0.
+    int fdata = (1 << 3) | 0, r = fdata;
+    for (int i = 0; i < 10; i++) r = (r << 1) ^ ((r >> 9) * 0x537);
+    int fb = ((fdata << 10) | r) ^ 0x5412;
+    System.Func<int, bool> bit = i => ((fb >> i) & 1) == 1;
+    for (int i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (int i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (int i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (int i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, true);
+    // Data, zigzag from the bottom right; mask 0 = (x + y) even.
+    int bitPos = 0;
+    for (int right = size - 1; right >= 1; right -= 2) {
+        if (right == 6) right = 5;
+        for (int vert = 0; vert < size; vert++)
+            for (int j = 0; j < 2; j++) {
+                int x = right - j;
+                bool up = ((right + 1) & 2) == 0;
+                int y = up ? size - 1 - vert : vert;
+                if (fn[y, x]) continue;
+                bool d = bitPos < cw.Length * 8 && ((cw[bitPos >> 3] >> (7 - (bitPos & 7))) & 1) == 1;
+                bitPos++;
+                m[y, x] = d ^ ((x + y) % 2 == 0);
+            }
+    }
+    return m;
+}
+static byte Mul(int x, int y) {
+    int z = 0;
+    for (int i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >> 7) * 0x11D); z ^= ((y >> i) & 1) * x; }
+    return (byte)z;
+}
+
+'@ -ErrorAction SilentlyContinue
+} catch {}
 function Chime { if (-not $env:VEIL_QUIET) { try { [VeilUi.Chime]::Play() } catch {} } }
 
 $E = [char]27
@@ -208,9 +298,84 @@ function Living-Logo {
     } catch {}
 }
 
+# December snow (Dec 1 - Jan 6, like Veil's own): a few flakes drift past the logo while the first menu waits,
+# only through the gaps between the letters.
+$Now = Get-Date
+$Script:Snowy = ($Now.Month -eq 12) -or ($Now.Month -eq 1 -and $Now.Day -le 6)
+$Script:Flakes = New-Object System.Collections.ArrayList
+function Snow-Free([int]$x, [int]$y) {
+    if ($x -lt 0 -or $x -ge [Math]::Min([Console]::WindowWidth - 1, 76) -or $y -lt 0 -or $y -gt 7) { return $false }
+    if ($y -ge 1 -and $y -le 6 -and $x -ge 4 -and $x -lt 4 + $LogoRows[0].Length) { return $LogoRows[$y - 1][$x - 4] -eq ' ' }
+    return $true
+}
+function Snow-Tick {
+    if (-not $Script:Snowy) { return }
+    try { if ([Console]::WindowTop -ne 0) { return } } catch { return }
+    $sb = New-Object Text.StringBuilder
+    [void]$sb.Append("${E}7")
+    $w = [Math]::Min([Console]::WindowWidth - 2, 76)
+    if ($Script:Flakes.Count -lt 18 -and $Rng.NextDouble() -lt 0.22) {
+        $depth = $Rng.NextDouble()
+        [void]$Script:Flakes.Add(@{ x = [double]$Rng.Next(0, $w); y = 0.0; vy = 0.03 + $depth * 0.06; ph = $Rng.NextDouble() * 6.28
+            g = @("*", [string][char]0x00B7, [string][char]0x2022)[$Rng.Next(3)]; c = RgbA (Mix @(90, 100, 120) @(225, 235, 250) $depth); ox = -1; oy = -1 })
+    }
+    foreach ($f in @($Script:Flakes)) {
+        if ($f.ox -ge 0 -and (Snow-Free $f.ox $f.oy)) { [void]$sb.Append("$E[$($f.oy + 1);$($f.ox + 1)H ") }
+        $f.y += $f.vy; $f.x += [Math]::Sin($f.ph + $f.y * 1.3) * 0.12
+        $xi = [int][Math]::Floor($f.x); $yi = [int][Math]::Floor($f.y)
+        if ($yi -gt 7) { $Script:Flakes.Remove($f); continue }
+        if (Snow-Free $xi $yi) { [void]$sb.Append("$E[$($yi + 1);$($xi + 1)H$($f.c)$($f.g)$R"); $f.ox = $xi; $f.oy = $yi } else { $f.ox = -1 }
+    }
+    [void]$sb.Append("${E}8")
+    W $sb.ToString()
+}
+function Snow-Clear {
+    $sb = "${E}7"
+    foreach ($f in $Script:Flakes) { if ($f.ox -ge 0 -and (Snow-Free $f.ox $f.oy)) { $sb += "$E[$($f.oy + 1);$($f.ox + 1)H " } }
+    W "$sb${E}8"; $Script:Flakes.Clear()
+}
+
+# After the first menu the logo wipes away and a slim header stays pinned at the top: the wordmark and the
+# steps (done, now, next). Everything below scrolls under it (a terminal scroll region).
+$Script:Pinned = $false; $Script:StepNames = @(); $Script:StepAt = 0
+function Draw-Header {
+    if (-not $Script:Pinned) { return }
+    $parts = @()
+    for ($i = 0; $i -lt $Script:StepNames.Count; $i++) {
+        $nm = $Script:StepNames[$i]
+        $parts += if ($i -lt $Script:StepAt - 1) { "$Green$($G.On) $Txt$nm$R" }
+                  elseif ($i -eq $Script:StepAt - 1) { "$Acc$($G.Active) $B$Txt$nm$R" }
+                  else { "$Faint$($G.Off) $Dim$nm$R" }
+    }
+    $line = "  $B$(Grad "veil" $cWhite @(200, 206, 218))$Acc.$R      "
+    for ($i = 0; $i -lt $parts.Count; $i++) {
+        $line += $parts[$i]
+        if ($i -lt $parts.Count - 1) { $line += $(if ($i -lt $Script:StepAt - 1) { "  $Green$([string]$G.Heavy * 3)$R  " } else { "  $Faint$([string]$G.Line * 3)$R  " }) }
+    }
+    $ww = 100; try { $ww = [Console]::WindowWidth } catch {}
+    $rw = [Math]::Min($ww - 4, 84)
+    $rule = "  "; for ($k = 0; $k -lt $rw; $k++) { $rule += (RgbA (Mix (Mix $cLime $cTeal ($k / $rw)) @(26, 30, 38) ([Math]::Pow($k / $rw, 2)))) + $G.Line }
+    W "${E}7$E[1;1H$E[2K$line$E[2;1H$E[2K$rule$R${E}8"
+}
+function Pin-Header([string[]]$steps) {
+    $h = 0; try { $h = [Console]::WindowHeight } catch {}
+    # Wipe the intro away, bottom to top.
+    HideCursor
+    try { $row = [Console]::CursorTop - [Console]::WindowTop + 1 } catch { $row = 24 }
+    for ($r = $row; $r -ge 1; $r--) { W "$E[${r};1H$E[2K"; if ($r % 2 -eq 0) { Start-Sleep -Milliseconds 9 } }
+    W "$E[2J$E[3J$E[H"
+    ShowCursor
+    if ($h -lt 20) { return }   # too small a window for a pinned header: just scroll normally
+    $Script:StepNames = $steps; $Script:Pinned = $true
+    W "$E[4;${h}r$E[4;1H"
+    Draw-Header
+}
+function Unpin { if ($Script:Pinned) { W "${E}7$E[r${E}8"; $Script:Pinned = $false } }
+
 # Section headers: the step number in a solid lime chip, then the title.
 $Script:Steps = 4
 function Section([int]$n, [string]$title) {
+    $Script:StepAt = $n; Draw-Header
     $chip = "$E[48;2;217;255;107m$E[38;2;16;18;22m$B $n $R"
     $tail = [string]$G.Line * [Math]::Max(3, 46 - $title.Length)
     WL "  $Faint$($G.Bar)$R"
@@ -477,44 +642,58 @@ function Device-Card($model, $release) {
     for ($i = 0; $i -lt 5; $i++) { WL "  $Faint$($G.Bar)$R    $($icon[$i])   $($info[$i])"; Start-Sleep -Milliseconds 25 }
 }
 
-# A live look at the TV: a screenshot drawn as colour pixel art (two pixels per character, using half blocks).
-function Peek-Tv {
+# The phone setup address, asked from Veil while its setup screen is open (only the ADB shell may ask).
+function Get-SetupUrl {
+    HideCursor
     try {
-        Add-Type -AssemblyName System.Drawing
-        HideCursor
-        for ($i = 0; $i -lt 22; $i++) { SpinFrame "Waiting for Veil to open"; Start-Sleep -Milliseconds 120 }
-        SpinClear; ShowCursor
-        $remote = "/data/local/tmp/veil-peek.png"; $file = "$Dir\peek.png"
-        Run-Adb @("-s", $Script:Serial, "shell", "screencap -p $remote") "Taking a peek at your TV" | Out-Null
-        Run-Adb @("-s", $Script:Serial, "pull", $remote, $file) "Taking a peek at your TV" | Out-Null
-        Sh "rm $remote" | Out-Null
-        if (-not (Test-Path $file)) { return }
-        $img = [Drawing.Image]::FromFile($file)
-        $cols = 64; $px = [int]([Math]::Round($cols * $img.Height / $img.Width / 2) * 2)
-        $bmp = New-Object Drawing.Bitmap $cols, $px
-        $g = [Drawing.Graphics]::FromImage($bmp)
-        $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-        $g.DrawImage($img, 0, 0, $cols, $px)
-        $g.Dispose(); $img.Dispose(); Remove-Item $file -ErrorAction SilentlyContinue
-        $half = [char]0x2580
-        WL "  $Faint$($G.Bar)$R"
-        WL "  $Faint$($G.Bar)$R  $(Grad "Live from your TV" $cLime $cTeal)"
-        WL "  $Faint$($G.Bar)$R  $(Grad ("$($G.TL)" + ([string]$G.Line * $cols) + "$($G.TR)") $cLime $cTeal)"
-        HideCursor
-        for ($y = 0; $y -lt $px; $y += 2) {
-            $sb = New-Object Text.StringBuilder
-            [void]$sb.Append("  $Faint$($G.Bar)$R  $(RgbA $cLime)$($G.V)")
-            for ($x = 0; $x -lt $cols; $x++) {
-                $a = $bmp.GetPixel($x, $y); $b = $bmp.GetPixel($x, $y + 1)
-                [void]$sb.Append("$E[38;2;$($a.R);$($a.G);$($a.B)m$E[48;2;$($b.R);$($b.G);$($b.B)m$half")
+        for ($i = 0; $i -lt 70; $i++) {
+            if ($i % 6 -eq 0) {
+                $r = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.SETUP_URL"
+                if ($r -match 'result=1, data="(http[^"]+)"') { return $Matches[1] }
             }
-            [void]$sb.Append("$R$(RgbA $cTeal)$($G.V)$R")
-            WL $sb.ToString(); Start-Sleep -Milliseconds 18
+            SpinFrame "Waiting for Veil to open on the TV"; Start-Sleep -Milliseconds 150
         }
-        WL "  $Faint$($G.Bar)$R  $(Grad ("$($G.BL)" + ([string]$G.Line * $cols) + "$($G.BR)") $cLime $cTeal)"
-        ShowCursor
-        $bmp.Dispose()
-    } catch { SpinClear; ShowCursor }
+    } finally { SpinClear; ShowCursor }
+    return $null
+}
+
+# The setup address as a QR code (dark on light, with a quiet zone), with the instructions beside it.
+function Show-SetupQr($url) {
+    $m = $null; try { $m = [VeilUi.Qr]::Encode($url) } catch {}
+    if (-not $m) { return $false }
+    $n = $m.GetLength(0); $q = 2; $tot = $n + 2 * $q
+    $lt = @(244, 245, 247); $dk = @(14, 16, 20)
+    $fgL = "$E[38;2;$($lt[0]);$($lt[1]);$($lt[2])m"; $fgD = "$E[38;2;$($dk[0]);$($dk[1]);$($dk[2])m"
+    $bgL = "$E[48;2;$($lt[0]);$($lt[1]);$($lt[2])m"; $bgD = "$E[48;2;$($dk[0]);$($dk[1]);$($dk[2])m"
+    $half = [char]0x2580
+    $link = "$E]8;;$url$E\$Acc$url$R$E]8;;$E\"
+    $side = @{
+        1 = "$B$(Grad "Finish on your phone" $cLime $cTeal)"
+        3 = "${Txt}Scan this code with your phone's camera$R"
+        4 = "${Txt}(or the same code on the TV).$R"
+        6 = "${Dim}Your phone needs to be on the same Wi-Fi.$R"
+        8 = "${Dim}Or open this address on any device:$R"
+        9 = $link
+    }
+    Rail
+    HideCursor
+    $row = 0
+    for ($y = 0; $y -lt $tot; $y += 2) {
+        $sb = New-Object Text.StringBuilder
+        [void]$sb.Append("  $Faint$($G.Bar)$R   ")
+        for ($x = 0; $x -lt $tot; $x++) {
+            $mx = $x - $q; $t = $y - $q; $b = $y + 1 - $q
+            $top = ($mx -ge 0 -and $mx -lt $n -and $t -ge 0 -and $t -lt $n -and $m[$t, $mx])
+            $bot = ($mx -ge 0 -and $mx -lt $n -and $b -ge 0 -and $b -lt $n -and $m[$b, $mx])
+            [void]$sb.Append($(if ($top) { $fgD } else { $fgL })).Append($(if ($bot) { $bgD } else { $bgL })).Append($half)
+        }
+        [void]$sb.Append($R)
+        if ($side.ContainsKey($row)) { [void]$sb.Append("     " + $side[$row]) }
+        WL $sb.ToString(); $row++
+        Start-Sleep -Milliseconds 22
+    }
+    ShowCursor
+    return $true
 }
 
 function Get-Adb {
@@ -699,6 +878,7 @@ function Install-Veil($sdk) {
     Rail
     if (-not (Confirm $(if ($installed) { "Update Veil on the TV to ${ver}?" } else { "Install Veil $ver on the TV?" }))) { Fail "Stopped. Nothing was installed." }
 
+    $Script:ExpectSetup = -not $installed
     $out = Run-Adb @("-s", $Script:Serial, "install", "-r", $apk) "Installing Veil"
     if ($out -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match") {
         Rail
@@ -710,6 +890,7 @@ function Install-Veil($sdk) {
         if (-not (Confirm "Replace it with the official Veil?")) { Fail "Stopped. The old Veil is still installed." }
         Run-Adb @("-s", $Script:Serial, "uninstall", $Pkg) "Removing the old Veil" | Out-Null
         $out = Run-Adb @("-s", $Script:Serial, "install", $apk) "Installing Veil"
+        $Script:ExpectSetup = $true
         if ($out -notmatch "Success") { Fail "Installing failed: $out" }
         if ($settings -and (Import-VeilSettings $settings)) { Done "Settings restored" }
     } elseif ($out -match "INSTALL_FAILED_VERSION_DOWNGRADE") {
@@ -743,22 +924,19 @@ function Install-Veil($sdk) {
     }
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
     $took = Elapsed
-    Peek-Tv
+    $url = if ($Script:ExpectSetup) { Get-SetupUrl } else { $null }
+    $qr = $false
+    if ($url) { $qr = Show-SetupQr $url }
+    $Script:StepAt = $Script:StepNames.Count + 1; Draw-Header
     Rail
     WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $took$R"
     WL ""
     Chime
     Burst
-    Card @(
-        "*Veil is ready",
-        "Installed on your $($Script:Model) in $took.",
-        "",
-        "Look at your TV: scan the code on the screen",
-        "with your phone to finish setting Veil up.",
-        "",
-        "Veil updates itself from now on. To remove it,",
-        "run this installer again and choose Remove."
-    )
+    $next = if ($qr) { @("Scan the code above to choose your tracker,", "ad blocking, theme and more.") }
+            elseif ($Script:ExpectSetup) { @("Look at your TV: scan the code on the screen", "with your phone to finish setting Veil up.") }
+            else { @("Your settings and sign-ins are as they were.", "Press Home on the remote to see it.") }
+    Card (@("*Veil is ready", "Installed on your $($Script:Model) in $took.", "") + $next + @("", "Veil updates itself from now on. To remove it,", "run this installer again and choose Remove."))
     WL ""
 }
 
@@ -785,6 +963,7 @@ function Remove-Veil($sdk) {
     Run-Adb @("-s", $Script:Serial, "uninstall", $Pkg) "Removing Veil" | Out-Null
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
     Done "Veil is removed and the TV's settings are back"
+    $Script:StepAt = $Script:StepNames.Count + 1; Draw-Header
     WL "  $Acc$($G.End)$R  ${Txt}All done$R"
     WL ""
 }
@@ -799,10 +978,12 @@ try {
     Logo
     WL "  $Faint$($G.Top)$R  $B${Txt}veil installer$R"
     Rail
-    $Script:Idle = { Living-Logo }
+    $Script:Idle = { Living-Logo; Snow-Tick }
     $choice = Select-One "What would you like to do?" @("Install or update Veil", "Remove Veil and restore the TV")
-    $Script:Idle = $null; $Script:Tick = 23; Living-Logo   # leave it clean
+    $Script:Idle = $null; Snow-Clear
     $Script:Steps = if ($choice -eq 0) { 4 } else { 3 }
+    Pin-Header $(if ($choice -eq 0) { @("Prepare", "Connect", "Install", "Set up") } else { @("Prepare", "Connect", "Restore") })
+    WL "  $Faint$($G.Top)$R  $B${Txt}$(if ($choice -eq 0) { 'Installing Veil' } else { 'Removing Veil' })$R"
     Section 1 "Prepare"
     Get-Adb
     Section 2 "Connect to your TV"
@@ -811,6 +992,7 @@ try {
 } catch {
     if ("$_" -ne "stop") { WL ""; WL "  $Red$($G.Fail)$R  ${Red}Something went wrong: $_$R"; WL "" }
 } finally {
+    Unpin
     ShowCursor; W $R
     if (Test-Path $AdbExe) { Run-Adb @("kill-server") | Out-Null }
 }
