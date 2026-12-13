@@ -140,10 +140,6 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 .tv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero .screen { width: 100%; margin-top: 22px; }
 .hero .tv { border-radius: 26px; box-shadow: 0 0 0 1px var(--line), 0 50px 120px -40px rgba(0,0,0,.75), 0 0 160px -50px var(--fill); }
-.tv video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.rec { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: .82rem; font-weight: 600; color: var(--muted); }
-.rec i { width: 7px; height: 7px; border-radius: 50%; background: #FF5A5A; animation: rec 1.6s ease-in-out infinite; }
-@keyframes rec { 50% { opacity: .3 } }
 .stand { width: 22%; height: 10px; margin: 0 auto; border-radius: 0 0 14px 14px; background: linear-gradient(var(--raise-2), transparent); }
 
 /* ---- sections ---- */
@@ -324,13 +320,9 @@ footer .links a:hover { color: var(--text); }
       </div>
       <div class="screen">
         <figure class="tv">
-          <video id="demo" autoplay muted loop playsinline preload="auto" poster="media/hero-poster.jpg" width="1600" height="900" aria-label="Veil on a Google TV Streamer: moving along Continue Watching, the whole screen takes on each show's artwork">
-            <source src="media/hero.webm" type="video/webm">
-            <source src="media/hero.mp4" type="video/mp4">
-          </video>
+          <img src="screenshots/01-home.jpg" width="1600" height="900" alt="Veil home screen on Google TV: full-screen artwork of the show you're watching, Continue Watching row from Trakt, and app shortcuts for Nuvio, Spotify and TizenTube">
         </figure>
         <div class="stand" aria-hidden="true"></div>
-        <p class="rec"><i></i>Recorded on a Google TV Streamer, not a mock-up</p>
       </div>
     </div>
   </header>
@@ -574,10 +566,6 @@ footer .links a:hover { color: var(--text); }
       copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
     }, function () {});
   });
-
-  // Reduced motion: keep the hero video still on its first frame.
-  var demo = document.getElementById('demo');
-  if (still) { demo.removeAttribute('autoplay'); demo.pause(); }
 
   // Nav gets a hairline once the page scrolls.
   var nav = document.querySelector('nav');
