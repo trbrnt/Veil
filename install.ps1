@@ -928,7 +928,9 @@ function Get-Release {
     if ($env:VEIL_VERSION) { $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/tags/v$($env:VEIL_VERSION)" -Headers $hdr }
     else {
         # The newest published release by version number, betas included (drafts are never listed).
-        $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers $hdr |
+        # Stored first: Windows PowerShell passes a JSON list down a pipe as ONE item, not one per release.
+        $list = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers $hdr
+        $rel = $list | ForEach-Object { $_ } |
             Where-Object { -not $_.draft -and $_.tag_name -match '^v?(\d+)\.(\d+)\.(\d+)$' } |
             Sort-Object { $v = $_.tag_name.TrimStart("v").Split("."); [int]$v[0] * 10000 + [int]$v[1] * 100 + [int]$v[2] } -Descending |
             Select-Object -First 1
