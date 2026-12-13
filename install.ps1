@@ -525,7 +525,8 @@ function SpinFrame($text) {
 function SpinClear { W "`r$E[2K" }
 
 # Runs adb and returns everything it printed as text (never as a PowerShell error), with a spinner.
-function Run-Adb([string[]]$a, [string]$label = "") {
+# With $timeout (seconds) it gives up and returns "TIMEOUT" (adb can wait forever, e.g. on a wrong pairing code).
+function Run-Adb([string[]]$a, [string]$label = "", [int]$timeout = 0) {
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $AdbExe
     $psi.Arguments = ($a | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join " "
@@ -533,7 +534,18 @@ function Run-Adb([string[]]$a, [string]$label = "") {
     $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
     $p = [Diagnostics.Process]::Start($psi)
     $out = $p.StandardOutput.ReadToEndAsync(); $err = $p.StandardError.ReadToEndAsync()
-    if ($label) { HideCursor; while (-not $p.HasExited) { SpinFrame $label; Start-Sleep -Milliseconds 120 }; SpinClear; ShowCursor }
+    $start = Get-Date
+    if ($label) { HideCursor }
+    try {
+        while (-not $p.HasExited) {
+            if ($timeout -gt 0 -and ((Get-Date) - $start).TotalSeconds -gt $timeout) {
+                try { $p.Kill() } catch {}
+                return "TIMEOUT"
+            }
+            if ($label) { SpinFrame $label }
+            Start-Sleep -Milliseconds 120
+        }
+    } finally { if ($label) { SpinClear; ShowCursor } }
     $p.WaitForExit()
     return ($out.Result + $err.Result).Trim()
 }
@@ -798,9 +810,17 @@ function Connect-Tv {
         if ($pair) { Done "Found the TV at $pair" }
         else { $pair = Ask "The IP address and port shown under the pairing code" "like 192.168.x.x:37123" }
         Rail
-        $code = Ask-Code "The pairing code"
-        $out = Run-Adb @("pair", $pair, $code) "Pairing"
-        if ($out -notmatch "Successfully paired") { Fail "Pairing didn't work ($out). Run the installer again and check the code." }
+        # A wrong code isn't the end: up to three tries (adb itself may wait forever, hence the time limit).
+        for ($try = 1; $try -le 3; $try++) {
+            $code = Ask-Code "The pairing code"
+            $out = Run-Adb @("pair", $pair, $code) "Pairing" 20
+            if ($out -match "Successfully paired") { break }
+            if ($try -eq 3) { Fail "Pairing didn't work. On the TV, open 'Pair device with pairing code' again and run the installer again." }
+            Warn "That code didn't work. Check the code on the TV (it changes if the pairing screen was reopened)."
+            # The pairing screen may have been reopened, with a new port: look again.
+            $again = Find-Mdns "tls-pairing"; if ($again) { $pair = $again }
+            Rail
+        }
         Done "Paired with the TV"
         $ip = $pair.Split(":")[0]
         $target = $null
@@ -820,7 +840,7 @@ function Connect-Tv {
         $ip = Ask "The TV's IP address" "like 192.168.x.x"
         $target = "${ip}:5555"
     }
-    $out = Run-Adb @("connect", $target) "Connecting to $target"
+    $out = Run-Adb @("connect", $target) "Connecting to $target" 15
     if ($out -notmatch "connected") { Fail "Couldn't connect to $target ($out). Is this computer on the same network as the TV?" }
     if (-not (Wait-Authorized $target)) { Fail "The TV didn't allow the connection. Run the installer again and choose Allow on the TV." }
     $Script:Serial = $target
@@ -1064,6 +1084,8 @@ try {
 } catch {
     if ("$_" -ne "stop") { WL ""; WL "  $Red$($G.Fail)$R  ${Red}Something went wrong: $_$R"; WL "" }
 } finally {
+    # The test switches only apply to the run they were set for; don't let them linger in this window.
+    Remove-Item Env:VEIL_APK, Env:VEIL_VERSION -ErrorAction SilentlyContinue
     Unpin
     ShowCursor; W $R
     if (Test-Path $AdbExe) { Run-Adb @("kill-server") | Out-Null }
