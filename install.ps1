@@ -643,10 +643,10 @@ function Device-Card($model, $release) {
 }
 
 # The phone setup address, asked from Veil while its setup screen is open (only the ADB shell may ask).
-function Get-SetupUrl {
+function Get-SetupUrl([int]$tries = 70) {
     HideCursor
     try {
-        for ($i = 0; $i -lt 70; $i++) {
+        for ($i = 0; $i -lt $tries; $i++) {
             if ($i % 6 -eq 0) {
                 $r = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.SETUP_URL"
                 if ($r -match 'result=1, data="(http[^"]+)"') { return $Matches[1] }
@@ -924,7 +924,8 @@ function Install-Veil($sdk) {
     }
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
     $took = Elapsed
-    $url = if ($Script:ExpectSetup) { Get-SetupUrl } else { $null }
+    # A fresh install opens on the setup screen; after an update it's only there if setup wasn't finished.
+    $url = Get-SetupUrl $(if ($Script:ExpectSetup) { 70 } else { 20 })
     $qr = $false
     if ($url) { $qr = Show-SetupQr $url }
     $Script:StepAt = $Script:StepNames.Count + 1; Draw-Header
