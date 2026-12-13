@@ -64,7 +64,7 @@ function Grad([string]$text, $c1, $c2) {
     for ($i = 0; $i -lt $text.Length; $i++) { [void]$sb.Append((RgbA (Mix $c1 $c2 ($i / $n)))).Append($text[$i]) }
     $sb.Append($R).ToString()
 }
-function Spaced([string]$t) { ($t.ToUpper().ToCharArray() -join " ") }
+$Rng = New-Object Random
 
 $G = @{
     Top = [char]0x250C; Bar = [char]0x2502; End = [char]0x2514; Line = [char]0x2500; Heavy = [char]0x2501
@@ -81,7 +81,10 @@ function ShowCursor { W "$E[?25h" }
 
 function Rail { WL "  $Faint$($G.Bar)$R" }
 function Info($t) { WL "  $Faint$($G.Bar)$R  $Dim$t$R" }
-function Done($t) { WL "  $Green$($G.Done)$R  $Txt$t$R" }
+function Done($t) {
+    W "  $(RgbA $cWhite)$($G.Active)$R  $B$(RgbA $cWhite)$t$R"; Start-Sleep -Milliseconds 55
+    WL "`r$E[2K  $Green$($G.Done)$R  $Txt$t$R"
+}
 function Warn($t) { WL "  $Amber$($G.Warn)$R  $Amber$t$R" }
 function Fail($t) { WL "  $Faint$($G.Bar)$R"; WL "  $Red$($G.Fail)$R  $Red$t$R"; WL "  $Faint$($G.End)$R"; throw "stop" }
 
@@ -119,14 +122,41 @@ function Logo-Frame([double]$hi) {
 function Logo {
     HideCursor
     WL ""
-    $h = $LogoRows.Count
+    $h = $LogoRows.Count; $wd = $LogoRows[0].Length
+    $noise = @([char]0x2591, [char]0x2592, [char]0x2593)
+    # Each block settles at its own moment, roughly left to right; before that it flickers as static.
+    $settle = New-Object 'int[,]' $h, $wd
+    for ($i = 0; $i -lt $h; $i++) { for ($j = 0; $j -lt $wd; $j++) { $settle[$i, $j] = [int]($j * 0.6 + $Rng.Next(0, 10)) } }
+    for ($f = 0; $f -le 30; $f++) {
+        $sb = New-Object Text.StringBuilder
+        for ($i = 0; $i -lt $h; $i++) {
+            [void]$sb.Append("    ")
+            $chars = $LogoRows[$i].ToCharArray()
+            for ($j = 0; $j -lt $wd; $j++) {
+                $ch = [string]$chars[$j]; $at = $settle[$i, $j]
+                if ($ch -eq " " -or $f -lt $at - 7) { [void]$sb.Append(" ") }
+                elseif ($f -ge $at) {
+                    $base = if ($j -ge 29) { $cLime } else { $LogoShades[$i] }
+                    # Just landed: a white flash that fades into the letter's colour.
+                    [void]$sb.Append((RgbA (Mix $cWhite $base (($f - $at) / 3)))).Append($LogoMap[$ch])
+                } else {
+                    [void]$sb.Append((RgbA (Mix $cTeal $cLime $Rng.NextDouble()))).Append($noise[$Rng.Next(3)])
+                }
+            }
+            [void]$sb.Append($R).Append("`n")
+        }
+        W $sb.ToString(); W "$E[${h}A"; Start-Sleep -Milliseconds 16
+    }
     for ($hi = -8; $hi -le 46; $hi += 2.5) { Logo-Frame $hi; W "$E[${h}A"; Start-Sleep -Milliseconds 14 }
     Logo-Frame -100
     WL ""
-    # The tagline types itself out.
+    # The tagline types itself out, with a blinking cursor at the end.
     $tag = "A calmer, private home screen for Android TV"
+    $cur = [char]0x258C
     W "    $Txt"
-    for ($k = 0; $k -lt $tag.Length; $k += 2) { W $tag.Substring($k, [Math]::Min(2, $tag.Length - $k)); Start-Sleep -Milliseconds 10 }
+    for ($k = 0; $k -lt $tag.Length; $k += 2) { W $tag.Substring($k, [Math]::Min(2, $tag.Length - $k)); W "$Acc$cur$Txt`b"; Start-Sleep -Milliseconds 12 }
+    for ($k = 0; $k -lt 3; $k++) { W " `b"; Start-Sleep -Milliseconds 110; W "$Acc$cur$R`b"; Start-Sleep -Milliseconds 110 }
+    W " "
     WL $R
     WL "    ${Dim}installer $($G.Dot) open source $($G.Dot) github.com/trbrnt/Veil$R"
     WL ""
@@ -137,13 +167,13 @@ function Logo {
     ShowCursor
 }
 
-# "02 / 04  C O N N E C T" between the parts of the run.
+# Section headers: the step number in a solid lime chip, then the title.
 $Script:Steps = 4
 function Section([int]$n, [string]$title) {
-    $label = Spaced $title
-    $tail = [string]$G.Line * [Math]::Max(3, 46 - $label.Length)
+    $chip = "$E[48;2;217;255;107m$E[38;2;16;18;22m$B $n $R"
+    $tail = [string]$G.Line * [Math]::Max(3, 46 - $title.Length)
     WL "  $Faint$($G.Bar)$R"
-    WL "  $Faint$([char]0x251C)$($G.Line)$R $B$Acc$('{0:D2}' -f $n)$R$Faint / $('{0:D2}' -f $Script:Steps)$R  $B$(Grad $label $cWhite @(170, 177, 192))  $Faint$tail$R"
+    WL "  $Faint$([char]0x251C)$($G.Line)$R $chip  $B$(Grad $title $cWhite @(185, 191, 205))  $Faint$tail $Dim$n/$($Script:Steps)$R"
     WL "  $Faint$($G.Bar)$R"
 }
 
@@ -214,6 +244,42 @@ function Ask($question, $hint = "") {
     return $a
 }
 
+# Six boxes that fill in as the code is typed; it continues by itself after the last digit.
+function Ask-Code($question, [int]$len = 6) {
+    HideCursor
+    $digits = ""
+    $draw = {
+        WL "  $Acc$($G.Active)$R  $B$Txt$question$R"
+        $top = ""; $mid = ""; $bot = ""
+        for ($k = 0; $k -lt $len; $k++) {
+            $c = if ($k -eq $digits.Length) { $Acc } elseif ($k -lt $digits.Length) { RgbA $cTeal } else { $Faint }
+            $inner = if ($k -lt $digits.Length) { "$B$(RgbA $cWhite)$($digits[$k])$R" } elseif ($k -eq $digits.Length) { "${Acc}_$R" } else { " " }
+            $top += "$c$($G.TL)$($G.Line)$($G.Line)$($G.Line)$($G.TR)$R "
+            $mid += "$c$($G.V)$R $inner $c$($G.V)$R "
+            $bot += "$c$($G.BL)$($G.Line)$($G.Line)$($G.Line)$($G.BR)$R "
+            if ($k -eq 2) { $top += "  "; $mid += "  "; $bot += "  " }
+        }
+        WL "  $Acc$($G.Bar)$R  $top"
+        WL "  $Acc$($G.Bar)$R  $mid"
+        WL "  $Acc$($G.Bar)$R  $bot"
+        WL "  $Acc$($G.End)$R  ${Faint}type the code shown on the TV$R"
+    }
+    & $draw
+    while ($digits.Length -lt $len) {
+        $k = [Console]::ReadKey($true)
+        if ("$($k.KeyChar)" -match "^[0-9]$") { $digits += $k.KeyChar }
+        elseif ($k.Key -eq "Backspace" -and $digits.Length -gt 0) { $digits = $digits.Substring(0, $digits.Length - 1) }
+        else { continue }
+        Up 5; & $draw
+    }
+    Start-Sleep -Milliseconds 260
+    Up 5
+    WL "  $Green$($G.Done)$R  $Txt$question$R"
+    WL "  $Faint$($G.Bar)$R  $Dim$($digits.Substring(0, 3)) $($digits.Substring(3))$R"
+    ShowCursor
+    return $digits
+}
+
 function Pause-Until($text) {
     WL "  $Acc$($G.Active)$R  $B$Txt$text$R"
     WL "  $Acc$($G.End)$R  ${Faint}press Enter when the TV shows the code$R"
@@ -225,11 +291,14 @@ function Pause-Until($text) {
 # ---- Waiting ----
 
 $Script:Frame = 0
-# Three dots with a lime pulse bouncing through them.
+# A comet streaking along a short track.
 function SpinDots {
-    $pos = @(0, 1, 2, 1)[[int]($Script:Frame / 2) % 4]
+    $n = 10; $head = ($Script:Frame % ($n + 6)) - 1
     $s = ""
-    for ($i = 0; $i -lt 3; $i++) { $s += if ($i -eq $pos) { "$Acc$($G.On)" } elseif ([Math]::Abs($i - $pos) -eq 1) { "$(Rgb 120 150 80)$($G.Dot)" } else { "$Faint$($G.Dot)" } }
+    for ($q = 0; $q -lt $n; $q++) {
+        $d = $head - $q
+        $s += if ($d -eq 0) { (RgbA $cWhite) + $G.Heavy } elseif ($d -gt 0 -and $d -lt 6) { (RgbA (Mix $cLime @(40, 46, 56) ($d / 6))) + $G.Heavy } else { "$Faint$($G.Line)" }
+    }
     $s + $R
 }
 # The label with a light sweeping through it.
@@ -282,15 +351,48 @@ function Download($url, $file, $label) {
                 $Script:Frame++
                 $bar = ""
                 for ($q = 0; $q -lt $w; $q++) { $bar += if ($q -lt $fill) { (RgbA (Mix $cLime $cTeal ($q / ($w - 1)))) + $G.Heavy } else { "$Faint$($G.Line)" } }
-                W "`r$E[2K  $(SpinDots) $(Shimmer $label)  $bar$R  $Txt$([int]($f * 100))%$R  $Dim$mb$R"
+                W "`r$E[2K  $(Shimmer $label)  $bar$R  $Txt$([int]($f * 100))%$R  $Dim$mb$R"
             }
         }
     } finally { $fs.Close(); $in.Close(); $res.Close(); SpinClear; ShowCursor }
 }
 
-# A box with a lime-to-teal frame. Lines starting with "*" are headings (spaced capitals, gradient).
+# Confetti bursting out from the middle, then gone.
+function Burst {
+    $rows = 8; $cols = 58
+    $colors = @($cLime, $cTeal, $cWhite, @(255, 200, 96), @(190, 160, 255))
+    $glyphs = @("*", "+", [string][char]0x00B7, [string][char]0x2022, [string][char]0x00B0)
+    $parts = for ($i = 0; $i -lt 80; $i++) {
+        $a = $Rng.NextDouble() * 2 * [Math]::PI; $sp = 0.5 + $Rng.NextDouble() * 1.5
+        @{ x = $cols / 2.0; y = $rows / 2.0; vx = [Math]::Cos($a) * $sp * 2.4; vy = [Math]::Sin($a) * $sp * 0.8 - 0.5
+           c = $colors[$Rng.Next($colors.Count)]; g = $glyphs[$Rng.Next($glyphs.Count)] }
+    }
+    HideCursor
+    for ($r = 0; $r -lt $rows; $r++) { WL "" }
+    $frames = 22
+    for ($f = 0; $f -lt $frames; $f++) {
+        $grid = New-Object 'string[,]' $rows, $cols
+        foreach ($p in $parts) {
+            $p.x += $p.vx; $p.y += $p.vy; $p.vy += 0.09; $p.vx *= 0.93
+            $xi = [int]$p.x; $yi = [int]$p.y
+            if ($xi -ge 0 -and $xi -lt $cols -and $yi -ge 0 -and $yi -lt $rows) { $grid[$yi, $xi] = (RgbA (Mix $p.c @(40, 46, 56) ($f / $frames))) + $p.g }
+        }
+        $sb = New-Object Text.StringBuilder
+        [void]$sb.Append("$E[${rows}A")
+        for ($r = 0; $r -lt $rows; $r++) {
+            [void]$sb.Append("`r$E[2K     ")
+            for ($c = 0; $c -lt $cols; $c++) { [void]$sb.Append($(if ($grid[$r, $c]) { $grid[$r, $c] } else { " " })) }
+            [void]$sb.Append("$R`n")
+        }
+        W $sb.ToString(); Start-Sleep -Milliseconds 30
+    }
+    Up $rows
+    ShowCursor
+}
+
+# A box with a lime-to-teal frame. Lines starting with "*" are headings (bold, gradient).
 function Card([string[]]$lines) {
-    $shown = $lines | ForEach-Object { if ($_.StartsWith("*")) { Spaced $_.Substring(1) } else { $_ } }
+    $shown = $lines | ForEach-Object { if ($_.StartsWith("*")) { $_.Substring(1) } else { $_ } }
     $w = ($shown | Measure-Object -Property Length -Maximum).Maximum + 6
     HideCursor
     WL "     $(Grad ("$($G.TL)" + ([string]$G.Line * $w) + "$($G.TR)") $cLime $cTeal)"
@@ -357,7 +459,7 @@ function Connect-Tv {
         if ($pair) { Done "Found the TV at $pair" }
         else { $pair = Ask "The IP address and port shown under the pairing code" "like 192.168.x.x:37123" }
         Rail
-        $code = Ask "The 6-digit pairing code"
+        $code = Ask-Code "The pairing code"
         $out = Run-Adb @("pair", $pair, $code) "Pairing"
         if ($out -notmatch "Successfully paired") { Fail "Pairing didn't work ($out). Run the installer again and check the code." }
         Done "Paired with the TV"
@@ -384,6 +486,7 @@ function Connect-Tv {
     if (-not (Wait-Authorized $target)) { Fail "The TV didn't allow the connection. Run the installer again and choose Allow on the TV." }
     $Script:Serial = $target
     $model = Sh "getprop ro.product.model"
+    $Script:Model = $model
     $sdk = [int](Sh "getprop ro.build.version.sdk")
     $release = Sh "getprop ro.build.version.release"
     Done "Connected to $model $($G.Dot) Android $release"
@@ -536,8 +639,10 @@ function Install-Veil($sdk) {
     Rail
     WL "  $Acc$($G.End)$R  $B${Txt}Veil is ready$R  ${Dim}in $(Elapsed)$R"
     WL ""
+    Burst
     Card @(
         "*Veil is ready",
+        "Installed on your $($Script:Model) in $(Elapsed).",
         "",
         "Look at your TV: scan the code on the screen",
         "with your phone to finish setting Veil up.",
