@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Veil: private, ad-free launcher for Google TV and Android TV</title>
-<meta name="description" content="Veil is a free, open-source home screen for Google TV and Android TV. No ads or recommendations: Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens straight in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
+<meta name="description" content="Veil is a free, open-source home screen for Google TV and Android TV. Install it with one command. No ads or recommendations: Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens straight in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
 <link rel="canonical" href="https://trbrnt.github.io/Veil/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#15171C">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veil">
 <meta property="og:title" content="Veil: private, ad-free launcher for Google TV and Android TV">
-<meta property="og:description" content="Veil is a free, open-source home screen for Google TV and Android TV. No ads or recommendations: Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens straight in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
+<meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. One-command install, no ads, Continue Watching that opens in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
 <meta property="og:url" content="https://trbrnt.github.io/Veil/">
 <meta property="og:image" content="https://trbrnt.github.io/Veil/screenshots/01-home.jpg">
 <meta property="og:image:width" content="1600">
@@ -23,21 +23,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one calm column like the TV's Home screen. A screenshot-led hero, then alternating
-   feature bands (text beside a TV frame), theme swatches that recolour the page, FAQ, footer. */
+/* One calm column like the TV's Home screen: hero, install (the main action), feature bands with TV
+   frames, a grid of smaller features, theme swatches that recolour the page, FAQ, footer. */
 :root {
   --theme-bg: #15171C;      /* Veil's own "Veil" theme */
   --theme-accent: #D9FF6B;
   --bg: var(--theme-bg);
-  --raise: color-mix(in srgb, var(--theme-bg) 88%, #ffffff);
+  --raise: color-mix(in srgb, var(--theme-bg) 90%, #ffffff);
+  --raise-2: color-mix(in srgb, var(--theme-bg) 84%, #ffffff);
   --text: #F4F5F7;
-  --muted: color-mix(in srgb, #F4F5F7 64%, var(--theme-bg));
-  --line: color-mix(in srgb, #F4F5F7 12%, transparent);
+  --muted: color-mix(in srgb, #F4F5F7 62%, var(--theme-bg));
+  --line: color-mix(in srgb, #F4F5F7 11%, transparent);
   --accent: var(--theme-accent);         /* accent as text */
   --fill: var(--theme-accent);           /* accent as a button fill */
   --on-fill: #111318;                    /* Veil.Ink */
+  --glow: color-mix(in srgb, var(--theme-accent) 22%, transparent);
+  --term: #0C0D11;
   --font: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
   --r: 22px;
   color-scheme: dark;
 }
@@ -45,24 +48,18 @@
   :root:not([data-theme="dark"]) {
     --bg: color-mix(in srgb, var(--theme-bg) 4%, #F6F7F4);
     --raise: #FFFFFF;
+    --raise-2: #F0F1EE;
     --text: #111318;
     --muted: #555A63;
-    --line: rgba(17,19,24,.12);
+    --line: rgba(17,19,24,.11);
     --accent: color-mix(in srgb, var(--theme-accent) 35%, #1d2410);
+    --glow: color-mix(in srgb, var(--theme-accent) 30%, transparent);
     color-scheme: light;
   }
 }
-:root[data-theme="light"] {
-  --bg: color-mix(in srgb, var(--theme-bg) 4%, #F6F7F4);
-  --raise: #FFFFFF;
-  --text: #111318;
-  --muted: #555A63;
-  --line: rgba(17,19,24,.12);
-  --accent: color-mix(in srgb, var(--theme-accent) 35%, #1d2410);
-  color-scheme: light;
-}
 
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body { margin: 0; }
 img { max-width: 100%; height: auto; }
 body {
@@ -71,67 +68,132 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
+p a, li a, .note a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .wrap {
   max-width: 1120px; margin: 0 auto;
-  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px));
 }
 h1, h2, h3 { line-height: 1.08; text-wrap: balance; margin: 0; letter-spacing: -0.03em; font-weight: 800; }
-h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); }
-h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); }
-h3 { font-size: 1.1rem; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 4.8rem); }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
 p { margin: 0; }
 .eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-.lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 36em; }
+.center { text-align: center; }
+.center .lead { margin-inline: auto; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 
-/* ---- nav ---- */
-nav { padding-block: 22px; }
+/* ---- nav: sticky, glassy ---- */
+nav {
+  position: sticky; top: 0; z-index: 10; padding-block: 14px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent; transition: border-color .3s ease, background-color .5s ease;
+}
+nav.scrolled { border-bottom-color: var(--line); }
 nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; text-decoration: none; letter-spacing: -0.02em; }
-.logo svg { width: 20px; height: 20px; }
-.navlinks { display: flex; gap: 22px; font-size: .92rem; font-weight: 600; color: var(--muted); }
-.navlinks a { text-decoration: none; }
+.logo i { font-style: normal; color: var(--accent); }
+.logo svg { width: 28px; height: 28px; }
+.navlinks { display: flex; align-items: center; gap: 24px; font-size: .92rem; font-weight: 600; color: var(--muted); }
+.navlinks a { text-decoration: none; transition: color .2s ease; }
 .navlinks a:hover { color: var(--text); }
+.navlinks .pill { padding: 8px 18px; font-size: .88rem; color: var(--on-fill); }
 
 /* ---- pills (same shape as the TV UI) ---- */
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.center .btns { justify-content: center; }
 .pill {
-  display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 999px;
-  font-weight: 700; font-size: .98rem; text-decoration: none; border: 1px solid var(--line);
-  transition: transform .2s ease, background-color .3s ease;
+  display: inline-flex; align-items: center; gap: 9px; padding: 14px 26px; border-radius: 999px;
+  font-weight: 700; font-size: 1rem; text-decoration: none; border: 1px solid var(--line); color: var(--text);
+  transition: transform .2s ease, background-color .3s ease, box-shadow .3s ease;
 }
-.pill:hover { transform: translateY(-1px); }
-.pill.primary { background: var(--fill); color: var(--on-fill); border-color: transparent; }
+.pill:hover { transform: translateY(-1px); background: var(--raise); }
+.pill.primary { background: var(--fill); color: var(--on-fill); border-color: transparent; box-shadow: 0 10px 30px -12px var(--fill); }
+.pill.primary:hover { box-shadow: 0 14px 36px -10px var(--fill); }
 .pill svg { width: 18px; height: 18px; }
 
 /* ---- hero ---- */
-.hero { padding-block: 40px 30px; }
-.hero .wrap { display: grid; gap: 26px; }
+.hero { position: relative; padding-block: 56px 20px; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -20% -10% auto; height: 900px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 40% at 50% 55%, var(--glow), transparent 70%);
+}
+.hero .wrap { display: grid; gap: 26px; justify-items: center; text-align: center; }
 .hero h1 span { color: var(--accent); }
-.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.hero .lead { margin-inline: auto; }
+.badge {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--raise); font-size: .84rem; font-weight: 600; color: var(--muted); text-decoration: none;
+}
+.badge b { background: var(--fill); color: var(--on-fill); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.facts span::before { content: ""; display: inline-block; vertical-align: middle; margin: -2px 8px 0 0; width: 6px; height: 6px; border-radius: 50%; background: var(--fill); }
 .facts b { color: var(--text); font-weight: 700; }
 
 .tv {
-  position: relative; border-radius: var(--r); overflow: hidden; background: #000;
+  position: relative; border-radius: var(--r); overflow: hidden; background: #000; margin: 0;
   box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0,0,0,.6);
   aspect-ratio: 16 / 9; max-width: 100%;
 }
 .tv img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hero .tv { margin-top: 18px; }
-.caption { font-size: .85rem; color: var(--muted); margin-top: 10px; }
+.hero .screen { width: 100%; margin-top: 22px; }
+.hero .tv { border-radius: 26px; box-shadow: 0 0 0 1px var(--line), 0 50px 120px -40px rgba(0,0,0,.75), 0 0 140px -50px var(--fill); }
+.stand { width: 22%; height: 10px; margin: 0 auto; border-radius: 0 0 14px 14px; background: linear-gradient(var(--raise-2), transparent); }
 
-/* ---- feature bands ---- */
-section.band { padding-block: 70px; border-top: 1px solid var(--line); }
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+/* ---- sections ---- */
+section.band { padding-block: 96px; }
+section.band + section.band { border-top: 1px solid var(--line); }
+.head { display: grid; gap: 14px; margin-bottom: 44px; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
 .split.flip > :first-child { order: 2; }
 .copy { display: grid; gap: 16px; min-width: 0; }
-.copy ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.copy li { padding-left: 22px; position: relative; color: var(--muted); }
-.copy li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--fill); }
+.copy ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.copy li { padding-left: 24px; position: relative; color: var(--muted); }
+.copy li::before { content: ""; position: absolute; left: 0; top: .6em; width: 9px; height: 9px; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 4px var(--glow); }
 .copy li b { color: var(--text); font-weight: 700; }
 .stack { display: grid; gap: 14px; min-width: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pair .tv { border-radius: 14px; }
+
+/* ---- install ---- */
+#install { position: relative; }
+.install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.panel { border: 1px solid var(--line); background: var(--raise); border-radius: var(--r); padding: 26px; min-width: 0; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin-bottom: 18px; }
+.tabs button { font: 700 .86rem var(--font); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.tabs button[aria-selected="true"] { background: var(--fill); color: var(--on-fill); }
+.cmd { display: flex; align-items: center; gap: 10px; background: var(--term); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 18px; color: #E8EAEE; }
+.cmd pre { flex: 1; margin: 0; overflow-x: auto; font: 500 .86rem/1.5 var(--mono); white-space: pre; padding-block: 8px; scrollbar-width: thin; }
+.cmd pre::before { content: "> "; color: var(--theme-accent); }
+.cmd[data-os="sh"] pre::before { content: "$ "; }
+.copybtn { flex: none; font: 700 .82rem var(--font); cursor: pointer; border-radius: 10px; padding: 10px 14px; border: 0; background: var(--theme-accent); color: var(--on-fill); min-width: 74px; transition: transform .15s ease; }
+.copybtn:active { transform: scale(.96); }
+.where { font-size: .88rem; color: var(--muted); margin-top: 12px; }
+.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 16px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; counter-increment: s; color: var(--muted); font-size: .96rem; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-weight: 800; font-size: .9rem; }
+.steps b { color: var(--text); display: block; font-size: 1rem; }
+
+/* A copy of the Windows installer's look (pinned header, step chips, done marks). */
+.term { background: var(--term); border-radius: var(--r); border: 1px solid var(--line); overflow: hidden; color: #E8EAEE; display: flex; flex-direction: column; box-shadow: 0 30px 80px -40px rgba(0,0,0,.7); min-width: 0; }
+.term .bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.07); font: 600 .78rem var(--font); color: #7C8190; }
+.term .bar i { width: 11px; height: 11px; border-radius: 50%; background: #2A2D35; }
+.term .bar span { margin-left: 8px; }
+.term .body { font: 500 .82rem/1.75 var(--mono); padding: 16px 20px 22px; overflow-x: auto; white-space: pre; flex: 1; }
+.t-lime { color: #D9FF6B; } .t-green { color: #7EE2A8; } .t-dim { color: #6B7080; } .t-faint { color: #3A3E49; } .t-white { color: #F4F5F7; font-weight: 700; }
+.t-rule { display: block; height: 1px; margin: 4px 0 12px; background: linear-gradient(90deg, #D9FF6B, #5EF0C2 50%, transparent); }
+.t-chip { background: #D9FF6B; color: #101216; font-weight: 800; padding: 0 .4em; }
+.term .ln { display: block; }
+.js .term .ln { opacity: 0; }
+.term.play .ln { animation: ln .35s ease forwards; animation-delay: calc(var(--i) * 420ms + 300ms); }
+@keyframes ln { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.spin { display: inline-block; animation: spin 1s steps(4) infinite; }
+@keyframes spin { 25% { opacity: .4 } 50% { opacity: 1 } }
+.note { margin-top: 26px; font-size: .9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.note span { display: inline-flex; gap: 8px; align-items: center; }
+.note svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
 
 /* Nuvio flow: what actually happens, in order */
 .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
@@ -139,79 +201,98 @@ section.band { padding-block: 70px; border-top: 1px solid var(--line); }
 .flow small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .flow span { font-size: .92rem; font-weight: 600; line-height: 1.35; display: block; margin-top: 4px; }
 
-/* ---- themes ---- */
-.themes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.swatch {
-  display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 7px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--raise); color: var(--text); font: 600 .9rem var(--font); cursor: pointer;
-}
-.swatch i { width: 24px; height: 24px; border-radius: 50%; position: relative; overflow: hidden; }
-.swatch i::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--a); }
-.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-
 /* ---- privacy list ---- */
-.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 28px; }
-.services div { border-top: 2px solid var(--fill); padding-top: 12px; }
-.services h3 { margin-bottom: 4px; }
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 44px; }
+.services div { border: 1px solid var(--line); background: var(--raise); border-radius: 18px; padding: 18px 20px; }
+.services h3 { margin-bottom: 6px; }
 .services p { font-size: .92rem; color: var(--muted); }
 
-/* ---- devices ---- */
-.req { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; margin-top: 26px; }
-.req p { color: var(--muted); font-size: .96rem; }
-.req h3 { margin-bottom: 6px; }
+/* ---- more features ---- */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); background: var(--raise); border-radius: 20px; padding: 24px; display: grid; gap: 10px; align-content: start; transition: transform .25s ease, border-color .25s ease; }
+.card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.card .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--glow); color: var(--accent); }
+.card .ic svg { width: 22px; height: 22px; }
+.card p { color: var(--muted); font-size: .94rem; }
+
+/* ---- themes ---- */
+.themes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+.swatch {
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--raise); color: var(--text); font: 600 .92rem var(--font); cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.swatch:hover { transform: translateY(-1px); }
+.swatch i { width: 26px; height: 26px; border-radius: 50%; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.swatch i::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--a); }
+.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* ---- FAQ ---- */
-.faq { max-width: 760px; display: grid; gap: 0; margin-top: 20px; }
-details { border-bottom: 1px solid var(--line); padding-block: 18px; }
-summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq { max-width: 780px; margin: 0 auto; display: grid; }
+details { border-bottom: 1px solid var(--line); padding-block: 20px; }
+details:first-child { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 700; font-size: 1.06rem; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--accent); font-weight: 800; }
-details[open] summary::after { content: "–"; }
-details p { color: var(--muted); margin-top: 10px; max-width: 60ch; }
-.install { display: grid; gap: 14px; max-width: 820px; margin-top: 22px; }
-.cmd { border: 1px solid var(--line); background: var(--raise); border-radius: 14px; padding: 14px 16px; }
-.cmd small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-.cmd div { display: flex; gap: 10px; align-items: center; }
-.cmd pre { flex: 1; margin: 0; overflow-x: auto; font-family: var(--mono); font-size: .9rem; white-space: pre; }
-.cmd button { font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; border-radius: 999px; padding: 6px 14px; border: 1px solid var(--line); background: transparent; color: inherit; }
-.beta { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--on-fill); vertical-align: middle; margin-left: 8px; }
-.steps { max-width: 820px; margin: 18px 0 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted, inherit); }
-code { font-family: var(--mono); font-size: .88em; background: var(--raise); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
+summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); font-weight: 700; transition: transform .25s ease; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { color: var(--muted); margin-top: 12px; max-width: 64ch; }
+code { font-family: var(--mono); font-size: .86em; background: var(--raise-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
 
-/* ---- footer ---- */
-footer { border-top: 1px solid var(--line); padding-block: 40px 60px; font-size: .86rem; color: var(--muted); }
+/* ---- final call + footer ---- */
+.final { position: relative; overflow: hidden; border-radius: 30px; border: 1px solid var(--line); padding: 72px 28px; text-align: center; display: grid; gap: 18px; justify-items: center;
+  background: radial-gradient(ellipse 60% 80% at 50% 120%, var(--glow), transparent 70%), var(--raise); }
+.final .lead { margin-inline: auto; }
+footer { border-top: 1px solid var(--line); padding-block: 40px 60px; font-size: .84rem; color: var(--muted); }
 footer .wrap { display: grid; gap: 10px; }
-footer .cta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 20px; }
-footer .cta-row h2 { color: var(--text); }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+footer .links { display: flex; flex-wrap: wrap; gap: 20px; font-weight: 600; }
+footer .links a { text-decoration: none; }
+footer .links a:hover { color: var(--text); }
 
+/* Gentle fade-up as sections come into view (only when JS runs and motion is fine). */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .install-grid { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 820px) {
-  .split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .split.flip > :first-child { order: 0; }
-  .navlinks a:not(.gh) { display: none; }
-  section.band { padding-block: 52px; }
+  .navlinks a:not(.pill):not(.gh) { display: none; }
+  section.band { padding-block: 68px; }
 }
-@media (max-width: 520px) {
-  .flow { grid-template-columns: 1fr; }
-  .pair { grid-template-columns: 1fr; }
+@media (max-width: 560px) {
+  .flow, .pair, .cards { grid-template-columns: 1fr; }
   body { font-size: 16px; }
+  .panel { padding: 20px; }
+  .navlinks .gh { display: none; }
+  .final { padding: 52px 20px; }
+  .term .body { font-size: .66rem; padding-inline: 12px; }
+  .cmd pre { font-size: .78rem; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js .term .ln, .js .reveal { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js');</script>
 <nav>
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Veil home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      veil
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="var(--raise-2)"/><g fill="none" stroke="var(--theme-accent)" stroke-width="2.4" stroke-linecap="round"><rect x="9.5" y="14.5" width="13" height="9.5" rx="2.4"/><path d="M12.5 14.5v-3a3.5 3.5 0 0 1 7 0v3"/></g></svg>
+      <span>veil<i>.</i></span>
     </a>
     <div class="navlinks">
-      <a href="#install">Install</a>
-      <a href="#nuvio">Nuvio + Stremio</a>
+      <a href="#watching">Features</a>
       <a href="#privacy">Privacy</a>
-      <a href="#music">Music</a>
       <a href="#faq">FAQ</a>
       <a class="gh" href="https://github.com/trbrnt/Veil">GitHub</a>
+      <a class="pill primary" href="#install">Install</a>
     </div>
   </div>
 </nav>
@@ -219,66 +300,90 @@ footer .cta-row h2 { color: var(--text); }
 <main id="top">
   <header class="hero">
     <div class="wrap">
-      <p class="eyebrow">Launcher for Google TV and Android TV</p>
+      <a class="badge" href="https://github.com/trbrnt/Veil/releases"><b>Beta</b> Installs and updates itself now</a>
       <h1>A calm, private home screen for your <span>TV</span>.</h1>
       <p class="lead">Veil replaces the Google TV home screen with big artwork, what you're watching and your apps. No ads, no "recommended for you", no tracking.</p>
       <div class="btns">
-        <a class="pill primary" href="https://github.com/trbrnt/Veil">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
-          Get Veil on GitHub
+        <a class="pill primary" href="#install">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Install Veil
         </a>
-        <a class="pill" href="#install">Install (beta)</a>
+        <a class="pill" href="https://github.com/trbrnt/Veil">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+          View on GitHub
+        </a>
       </div>
       <div class="facts">
-        <span><b>Free</b> and open source (GPL-3.0)</span>
+        <span><b>Free</b> and open source</span>
         <span><b>Android 9+</b> TVs and streamers</span>
-        <span>Works with <b>Nuvio</b>, <b>Stremio</b>, <b>Trakt</b>, <b>Simkl</b>, <b>MDBList</b> and <b>WeTrakr</b></span>
+        <span>Works with <b>Nuvio</b> and <b>Stremio</b></span>
       </div>
-      <figure class="tv" style="margin-bottom:0">
-        <img src="screenshots/01-home.jpg" width="1600" height="900" alt="Veil home screen on Google TV: full-screen artwork of the show you're watching, Continue Watching row from Trakt, and app shortcuts for Nuvio, Spotify and TizenTube">
-      </figure>
+      <div class="screen">
+        <figure class="tv">
+          <img src="screenshots/01-home.jpg" width="1600" height="900" alt="Veil home screen on Google TV: full-screen artwork of the show you're watching, Continue Watching row from Trakt, and app shortcuts for Nuvio, Spotify and TizenTube">
+        </figure>
+        <div class="stand" aria-hidden="true"></div>
+      </div>
     </div>
   </header>
 
   <section class="band" id="install">
     <div class="wrap">
-      <p class="eyebrow">Install <span class="beta">Beta</span></p>
-      <h2 style="margin-top:12px">One command on your computer. Everything over Wi-Fi.</h2>
-      <p class="lead" style="max-width:760px;margin-top:14px">The installer finds your TV on the network, saves its settings so you can undo everything, installs the latest Veil from GitHub and opens the setup on your phone. Veil updates itself after that. This is an early beta: it's tested on the Google TV Streamer so far.</p>
-      <div class="install">
-        <div class="cmd"><small>Windows (PowerShell)</small><div><pre id="cmd-win">irm https://trbrnt.github.io/Veil/install.ps1 | iex</pre><button type="button" data-copy="cmd-win">Copy</button></div></div>
-        <div class="cmd"><small>macOS and Linux (Terminal)</small><div><pre id="cmd-sh">curl -fsSL https://trbrnt.github.io/Veil/install.sh | bash</pre><button type="button" data-copy="cmd-sh">Copy</button></div></div>
+      <div class="head center reveal">
+        <p class="eyebrow">Install</p>
+        <h2>One command. Everything over Wi-Fi.</h2>
+        <p class="lead">No cables, no keys, no building. The installer finds your TV, saves its settings so you can undo everything, installs the latest Veil and opens the setup on your phone.</p>
       </div>
-      <ol class="steps">
-        <li>On the TV, turn on <b>Developer options</b> (Settings, System, About: click <i>Build</i> 7 times), then <b>Wireless debugging</b> or <b>USB/Network debugging</b>.</li>
-        <li>Run the command above on a computer on the same Wi-Fi and follow it. You'll type a pairing code from the TV.</li>
-        <li>Scan the setup code with your phone (it shows on the TV, and in the Windows installer) to pick your tracker, ad blocking and theme.</li>
-      </ol>
-      <p style="max-width:760px;margin-top:14px">The installer is open source: <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.ps1">install.ps1</a>, <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.sh">install.sh</a>. To remove Veil, run it again and choose <i>Remove Veil</i>. Prefer to build it yourself? Follow the <a href="https://github.com/trbrnt/Veil/blob/main/AGENT_INSTALL.md">build guide</a>.</p>
+      <div class="install-grid reveal">
+        <div class="panel">
+          <div class="tabs" role="tablist" aria-label="Your computer">
+            <button type="button" role="tab" id="tab-win" aria-selected="true" aria-controls="cmd-box" data-os="win">Windows</button>
+            <button type="button" role="tab" id="tab-sh" aria-selected="false" aria-controls="cmd-box" data-os="sh">macOS / Linux</button>
+          </div>
+          <div class="cmd" id="cmd-box" role="tabpanel" data-os="win">
+            <pre id="cmd">irm https://trbrnt.github.io/Veil/install.ps1 | iex</pre>
+            <button type="button" class="copybtn" id="copy">Copy</button>
+          </div>
+          <p class="where" id="where">Paste it into <b>PowerShell</b> on a computer on the same Wi-Fi as the TV.</p>
+          <ol class="steps">
+            <li><span><b>Turn on Developer options on the TV</b>Settings › System › About, then click <i>Build</i> 7 times. Turn on <i>Wireless debugging</i> (or USB / Network debugging).</span></li>
+            <li><span><b>Run the command and follow along</b>You'll type the pairing code the TV shows. It takes about two minutes.</span></li>
+            <li><span><b>Finish on your phone</b>Scan the code on the TV to pick your tracker, ad blocking and theme. From then on Veil updates itself.</span></li>
+          </ol>
+        </div>
+        <div class="term" id="term" aria-label="What the Windows installer looks like">
+          <div class="bar"><i></i><i></i><i></i><span>Windows PowerShell</span></div>
+<div class="body"><span class="ln" style="--i:0"> <span class="t-white">veil</span><span class="t-lime">.</span>   <span class="t-green">●</span> Prepare <span class="t-green">━━</span> <span class="t-green">●</span> Connect <span class="t-green">━━</span> <span class="t-lime">◆</span> <span class="t-white">Install</span> <span class="t-faint">──</span> <span class="t-faint">○</span> <span class="t-dim">Set up</span></span><span class="t-rule"></span><span class="ln" style="--i:1"> <span class="t-faint">│</span></span><span class="ln" style="--i:1"> <span class="t-faint">├─</span> <span class="t-chip"> 2 </span>  <span class="t-white">Connect to your TV</span>  <span class="t-faint">──────</span> <span class="t-dim">2/4</span></span><span class="ln" style="--i:2"> <span class="t-green">◇</span>  Found the TV at 192.168.x.x</span><span class="ln" style="--i:3"> <span class="t-green">◇</span>  Paired with the TV</span><span class="ln" style="--i:4"> <span class="t-green">◇</span>  Saved the TV's settings, so everything can be undone</span><span class="ln" style="--i:5"> <span class="t-faint">│</span></span><span class="ln" style="--i:5"> <span class="t-faint">├─</span> <span class="t-chip"> 3 </span>  <span class="t-white">Install</span>  <span class="t-faint">─────────────────</span> <span class="t-dim">3/4</span></span><span class="ln" style="--i:6"> <span class="t-green">◇</span>  Downloaded Veil · checksum verified</span><span class="ln" style="--i:7"> <span class="t-lime spin">◆</span>  <span class="t-white">Installing Veil on the TV</span><span class="t-dim"> …</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span>  <span class="t-dim">Next: permissions, Home button, screensaver,</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span>  <span class="t-dim">then a QR code for the setup on your phone.</span></span></div>
+        </div>
+      </div>
+      <div class="note reveal">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Undo any time: run it again and choose <i>Remove Veil</i>.</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Open source: <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.ps1">install.ps1</a> · <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.sh">install.sh</a></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Rather build it yourself? <a href="https://github.com/trbrnt/Veil#build-from-source">Build from source</a></span>
+      </div>
     </div>
   </section>
 
-  <section class="band" id="nuvio">
+  <section class="band" id="watching">
     <div class="wrap split">
-      <div class="copy">
-        <p class="eyebrow">Nuvio + Stremio</p>
-        <h2>Continue Watching that opens straight in Nuvio or Stremio.</h2>
-        <p class="lead">Your player saves your progress to Trakt, Simkl, MDBList or WeTrakr. Veil reads it back and puts your shows and films on the home screen, with the artwork and title logo of what you're on. Press one and it opens the exact episode, ready to stream.</p>
+      <div class="copy reveal">
+        <p class="eyebrow">Continue watching</p>
+        <h2>Pick up where you left off, in Nuvio or Stremio.</h2>
+        <p class="lead">Your player saves your progress to Trakt, Simkl, MDBList or WeTrakr. Veil reads it back and puts your shows and films on the home screen, with the artwork and title logo of what you're on.</p>
         <div class="flow" aria-label="How it works">
           <div><small>Watch</small><span>Stop an episode in Nuvio or Stremio</span></div>
-          <div><small>Sync</small><span>It's saved to your Trakt, Simkl, MDBList or WeTrakr</span></div>
-          <div><small>Resume</small><span>Press it on Veil's Home, it opens right there</span></div>
+          <div><small>Sync</small><span>It's saved to your tracker</span></div>
+          <div><small>Resume</small><span>Press it on Veil, it opens right there</span></div>
         </div>
         <ul>
-          <li><b>Pick your tracker, sign in with a code.</b> Trakt, Simkl, MDBList or WeTrakr: scan a QR code with your phone. No keys to set up.</li>
-          <li><b>Pick your player once.</b> Nuvio or Stremio, chosen in the Veil menu. No asking every time.</li>
+          <li><b>Sign in with a QR code.</b> Trakt, Simkl, MDBList or WeTrakr, from your phone. No keys to set up.</li>
           <li><b>Mark watched or remove</b> items from the row with a long press.</li>
           <li><b>Colours follow the artwork</b>, so every show gets its own look.</li>
         </ul>
       </div>
-      <div class="stack">
-        <figure class="tv" style="margin:0"><img src="screenshots/02-home-colours-from-artwork.jpg" width="1600" height="900" loading="lazy" alt="Veil Continue Watching on Android TV with the accent colour taken from the show's artwork"></figure>
-        <figure class="tv" style="margin:0"><img src="screenshots/03-home-title-logo.jpg" width="1600" height="900" loading="lazy" alt="Veil showing the title logo of a show from Trakt over full-screen artwork"></figure>
+      <div class="stack reveal">
+        <figure class="tv"><img src="screenshots/02-home-colours-from-artwork.jpg" width="1600" height="900" loading="lazy" alt="Veil Continue Watching on Android TV with the accent colour taken from the show's artwork"></figure>
+        <figure class="tv"><img src="screenshots/03-home-title-logo.jpg" width="1600" height="900" loading="lazy" alt="Veil showing the title logo of a show from Trakt over full-screen artwork"></figure>
       </div>
     </div>
   </section>
@@ -286,24 +391,24 @@ footer .cta-row h2 { color: var(--text); }
   <section class="band" id="privacy">
     <div class="wrap">
       <div class="split flip">
-        <div class="copy">
+        <div class="copy reveal">
           <p class="eyebrow">Privacy</p>
           <h2>One switch to block ads and trackers on the whole TV.</h2>
-          <p class="lead">Veil turns on Android's encrypted Private DNS with NextDNS, or AdGuard DNS if you don't have NextDNS. It covers every app, and you can pause it for 15 minutes when a site breaks.</p>
+          <p class="lead">Veil turns on Android's encrypted Private DNS with NextDNS, or AdGuard DNS if you don't have NextDNS. It covers every app, and you can pause it when a site breaks.</p>
           <ul>
             <li><b>See what it blocked.</b> With NextDNS, Home shows how many trackers were stopped.</li>
             <li><b>Off until you turn it on</b>, and easy to switch off again.</li>
           </ul>
         </div>
-        <div class="pair">
-          <figure class="tv" style="margin:0"><img src="screenshots/04-privacy-panel-nextdns.jpg" width="1600" height="900" loading="lazy" alt="Veil privacy panel with NextDNS blocked tracker count on Google TV"></figure>
-          <figure class="tv" style="margin:0"><img src="screenshots/05-veil-menu.jpg" width="1600" height="900" loading="lazy" alt="Veil menu with themes and settings"></figure>
+        <div class="stack reveal">
+          <figure class="tv"><img src="screenshots/04-privacy-panel-nextdns.jpg" width="1600" height="900" loading="lazy" alt="Veil privacy panel with NextDNS blocked tracker count on Google TV"></figure>
+          <figure class="tv"><img src="screenshots/05-veil-menu.jpg" width="1600" height="900" loading="lazy" alt="Veil menu with themes and settings"></figure>
         </div>
       </div>
-      <div class="services">
+      <div class="services reveal">
         <div><h3>No Veil servers</h3><p>No accounts, analytics or ads. The TV talks to each service directly over HTTPS.</p></div>
         <div><h3>TMDB</h3><p>Titles of what you're watching, to get artwork.</p></div>
-        <div><h3>Trakt, Simkl, MDBList or WeTrakr</h3><p>Your watch progress from the one you connect, with your own login stored on the TV.</p></div>
+        <div><h3>Your tracker</h3><p>Watch progress from the one you connect, with your login kept on the TV.</p></div>
         <div><h3>LRCLIB and Open-Meteo</h3><p>The song that's playing, for lyrics. Your chosen city, for weather.</p></div>
       </div>
     </div>
@@ -311,33 +416,50 @@ footer .cta-row h2 { color: var(--text); }
 
   <section class="band" id="music">
     <div class="wrap split">
-      <div class="copy">
+      <div class="copy reveal">
         <p class="eyebrow">Screensaver</p>
         <h2>Synced lyrics and a visualizer that keeps the beat.</h2>
         <p class="lead">When music plays from Spotify or any other app, Veil Ambient shows the album art with lyrics, word by word when they're available. Or switch to a full-screen visualizer that picks out the kick, snare, hi-hats and vocals.</p>
         <ul>
           <li><b>Locks onto the tempo</b> and pulses on the beat.</li>
-          <li><b>Dramatic landscape and nature photos</b> when nothing is playing: storms, aurora, volcanoes, the Milky Way. Or a slideshow of what you're watching.</li>
+          <li><b>Dramatic landscapes</b> when nothing is playing: storms, aurora, volcanoes, the Milky Way. Or a slideshow of what you're watching.</li>
         </ul>
       </div>
-      <div class="stack">
-        <figure class="tv" style="margin:0"><img src="screenshots/07-music-synced-lyrics.jpg" width="1600" height="900" loading="lazy" alt="Veil Ambient screensaver showing synced song lyrics on Google TV"></figure>
+      <div class="stack reveal">
+        <figure class="tv"><img src="screenshots/07-music-synced-lyrics.jpg" width="1600" height="900" loading="lazy" alt="Veil Ambient screensaver showing synced song lyrics on Google TV"></figure>
         <div class="pair">
-          <figure class="tv" style="margin:0"><img src="screenshots/10-visualizer-1.jpg" width="1600" height="900" loading="lazy" alt="Veil music visualizer on Android TV"></figure>
-          <figure class="tv" style="margin:0"><img src="screenshots/11-visualizer-2.jpg" width="1600" height="900" loading="lazy" alt="Another Veil music visualizer preset"></figure>
+          <figure class="tv"><img src="screenshots/10-visualizer-1.jpg" width="1600" height="900" loading="lazy" alt="Veil music visualizer on Android TV"></figure>
+          <figure class="tv"><img src="screenshots/11-visualizer-2.jpg" width="1600" height="900" loading="lazy" alt="Another Veil music visualizer preset"></figure>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="more">
+    <div class="wrap">
+      <div class="head center reveal">
+        <p class="eyebrow">And also</p>
+        <h2>The small things, done carefully.</h2>
+      </div>
+      <div class="cards reveal">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg></div><h3>Updates itself</h3><p>New versions come from GitHub, checksum and signature checked, with one press in the Veil menu.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Set up from your phone</h3><p>Scan a code on the TV and choose your tracker, ad blocking, weather city and theme with a real keyboard.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Light on old hardware</h3><p>Everything heavy is drawn once and reused, profiled on a real streamer, so it stays smooth on slow TV chips.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></div><h3>Seasonal touches</h3><p>Snow in December, a Christmas mode for the visualizer, and a soft wake-up intro when the TV turns on.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><h3>Your apps, your order</h3><p>Pin the apps you use and reorder them. Clock and weather at the top, nothing else in the way.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Nothing is removed</h3><p>Google's own home screen stays on the TV. The installer can put everything back exactly as it was.</p></div>
       </div>
     </div>
   </section>
 
   <section class="band" id="themes">
     <div class="wrap">
-      <div class="copy" style="max-width:720px">
+      <div class="head center reveal" style="margin-bottom:0">
         <p class="eyebrow">Themes</p>
         <h2>Eight themes. Try one on this page.</h2>
-        <p class="lead">These are the same colours Veil uses on the TV, along with glassy cards, soft UI sounds and snow in December.</p>
+        <p class="lead">The same colours Veil uses on the TV, along with glassy cards and soft UI sounds.</p>
       </div>
-      <div class="themes" role="group" aria-label="Veil themes">
+      <div class="themes reveal" role="group" aria-label="Veil themes">
         <button class="swatch" data-bg="#15171C" data-a="#D9FF6B" aria-pressed="true"><i style="background:#15171C;--a:#D9FF6B"></i>Veil</button>
         <button class="swatch" data-bg="#0E1621" data-a="#5EF0C2" aria-pressed="false"><i style="background:#0E1621;--a:#5EF0C2"></i>Aurora</button>
         <button class="swatch" data-bg="#1B1411" data-a="#FFA45C" aria-pressed="false"><i style="background:#1B1411;--a:#FFA45C"></i>Ember</button>
@@ -350,29 +472,30 @@ footer .cta-row h2 { color: var(--text); }
     </div>
   </section>
 
-  <section class="band" id="devices">
+  <section class="band" id="faq">
     <div class="wrap">
-      <p class="eyebrow">Devices</p>
-      <h2 style="margin-top:12px">Made on a Google TV Streamer. Runs on Android TV 9 and newer.</h2>
-      <div class="req">
-        <div><h3>Your TV</h3><p>A Google TV or Android TV device with Android 9 or newer, with developer options turned on so the installer can reach it over Wi-Fi.</p></div>
-        <div><h3>A computer</h3><p>Windows, macOS or Linux, just once, for the one-line installer. After that Veil updates itself, no computer needed.</p></div>
-        <div><h3>Light on old hardware</h3><p>Everything heavy is drawn once and reused, and it was profiled on a real streamer, so it stays smooth on slow TV chips.</p></div>
+      <div class="head center reveal">
+        <p class="eyebrow">Questions</p>
+        <h2>FAQ</h2>
+      </div>
+      <div class="faq reveal">
+        <details open><summary>Which TVs does Veil work on?</summary><p>Google TV and Android TV devices with Android 9 or newer. It's made on a Google TV Streamer, and while Veil is in beta that's the device it's tested on most. Reports from other TVs are very welcome on <a href="https://github.com/trbrnt/Veil/issues">GitHub</a>.</p></details>
+        <details><summary>Does Veil work with Nuvio and Stremio?</summary><p>Yes. Your player syncs progress to your tracker, and Veil shows it in Continue Watching. Pick Nuvio or Stremio under "Play shows with" in the Veil menu, and pressing an episode opens it there, ready to stream.</p></details>
+        <details><summary>Do I need a Trakt account?</summary><p>Only for Continue Watching, and any one of four works: Trakt, Simkl, MDBList or WeTrakr. You sign in with a QR code. Everything else works without an account.</p></details>
+        <details><summary>How does Veil update?</summary><p>It checks GitHub for new releases and shows a dot on the "veil" button when one is out. Choose <i>Update now</i> in the Veil menu: it downloads, checks and installs it, then reopens by itself. No computer needed.</p></details>
+        <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
+        <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
+        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. The installer grants them for you, from your own computer.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="band" id="faq">
+  <section class="band" style="border-top:0;padding-top:0">
     <div class="wrap">
-      <p class="eyebrow">Questions</p>
-      <h2 style="margin-top:12px">FAQ</h2>
-      <div class="faq">
-        <details open><summary>Does Veil work with Nuvio?</summary><p>Yes. Nuvio syncs your progress to Trakt, and Veil shows it in Continue Watching. Pressing an episode opens it in Nuvio, ready to stream.</p></details>
-        <details><summary>Does Veil work with Stremio?</summary><p>Yes. Pick Stremio under "Play shows with" in the Veil menu, and pressing an episode in Continue Watching opens its stream list in Stremio.</p></details>
-        <details><summary>Do I need a Trakt account? What about Simkl, MDBList or WeTrakr?</summary><p>Only for Continue Watching, and any one of the four works: Trakt, Simkl, MDBList or WeTrakr. You pick it on the TV and sign in with a QR code. Everything else works without an account.</p></details>
-        <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
-        <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
-        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. The installer grants them for you, from your own computer.</p></details>
+      <div class="final reveal">
+        <h2>Make your TV quiet again.</h2>
+        <p class="lead">Two minutes, one command, and your TV feels like yours.</p>
+        <div class="btns"><a class="pill primary" href="#install">Install Veil</a><a class="pill" href="https://github.com/trbrnt/Veil">View on GitHub</a></div>
       </div>
     </div>
   </section>
@@ -380,9 +503,14 @@ footer .cta-row h2 { color: var(--text); }
 
 <footer>
   <div class="wrap">
-    <div class="cta-row">
-      <h2>Make your TV quiet again.</h2>
-      <a class="pill primary" href="https://github.com/trbrnt/Veil">Get Veil on GitHub</a>
+    <div class="row">
+      <a class="logo" href="#top" aria-label="Back to top"><span>veil<i>.</i></span></a>
+      <div class="links">
+        <a href="https://github.com/trbrnt/Veil">GitHub</a>
+        <a href="https://github.com/trbrnt/Veil/releases">Releases</a>
+        <a href="https://github.com/trbrnt/Veil/issues">Report a problem</a>
+        <a href="https://github.com/trbrnt/Veil/blob/main/LICENSE">GPL-3.0</a>
+      </div>
     </div>
     <p>Artwork and logos from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Veil uses Trakt but is not endorsed or certified by Trakt. Watch progress can also come from Simkl, MDBList or WeTrakr.</p>
     <p>Google TV and Android TV are trademarks of Google LLC. NextDNS, Trakt, Simkl, MDBList, WeTrakr, TMDB, Spotify, Nuvio and Stremio are trademarks of their owners. Veil isn't affiliated with any of them.</p>
@@ -407,6 +535,9 @@ footer .cta-row h2 { color: var(--text); }
 <script>
 (function () {
   var root = document.documentElement;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Theme swatches recolour the page.
   document.querySelectorAll('.swatch').forEach(function (b) {
     b.addEventListener('click', function () {
       root.style.setProperty('--theme-bg', b.dataset.bg);
@@ -414,12 +545,50 @@ footer .cta-row h2 { color: var(--text); }
       document.querySelectorAll('.swatch').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
     });
   });
+
+  // Install tabs: Windows or macOS/Linux, guessed from the browser.
+  var CMDS = {
+    win: { cmd: 'irm https://trbrnt.github.io/Veil/install.ps1 | iex', where: 'Paste it into <b>PowerShell</b> on a computer on the same Wi-Fi as the TV.' },
+    sh:  { cmd: 'curl -fsSL https://trbrnt.github.io/Veil/install.sh | bash', where: 'Paste it into <b>Terminal</b> on a computer on the same Wi-Fi as the TV.' }
+  };
+  var box = document.getElementById('cmd-box'), pre = document.getElementById('cmd'), where = document.getElementById('where');
+  function pick(os) {
+    box.dataset.os = os; pre.textContent = CMDS[os].cmd; where.innerHTML = CMDS[os].where;
+    document.querySelectorAll('.tabs button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.os === os ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('.tabs button').forEach(function (t) { t.addEventListener('click', function () { pick(t.dataset.os); }); });
+  var ua = navigator.userAgent;
+  if (/Mac|Linux|X11/.test(ua) && !/Android|iPhone|iPad/.test(ua)) pick('sh');
+
+  var copy = document.getElementById('copy');
+  copy.addEventListener('click', function () {
+    navigator.clipboard.writeText(pre.textContent).then(function () {
+      copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
+    }, function () {});
+  });
+
+  // Nav gets a hairline once the page scrolls.
+  var nav = document.querySelector('nav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Fade sections in, and play the installer preview when it comes into view.
+  var term = document.getElementById('term');
+  if (!('IntersectionObserver' in window) || still) {
+    document.querySelectorAll('.reveal').forEach(function (e) { e.classList.add('in'); });
+    term.classList.add('play');
+    return;
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      if (e.target.contains(term)) term.classList.add('play');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function (e) { io.observe(e); });
 })();
-</script>
-<script>
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); } catch (e) {}
-}));
 </script>
 </body>
 </html>
