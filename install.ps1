@@ -362,7 +362,7 @@ function Pin-Header([string[]]$steps) {
     # Wipe the intro away, bottom to top.
     HideCursor
     try { $row = [Console]::CursorTop - [Console]::WindowTop + 1 } catch { $row = 24 }
-    for ($r = $row; $r -ge 1; $r--) { W "$E[${r};1H$E[2K"; if ($r % 2 -eq 0) { Start-Sleep -Milliseconds 9 } }
+    for ($ln = $row; $ln -ge 1; $ln--) { W "$E[${ln};1H$E[2K"; if ($ln % 2 -eq 0) { Start-Sleep -Milliseconds 9 } }
     W "$E[2J$E[3J$E[H"
     ShowCursor
     if ($h -lt 20) { return }   # too small a window for a pinned header: just scroll normally
@@ -575,7 +575,7 @@ function Burst {
            c = $colors[$Rng.Next($colors.Count)]; g = $glyphs[$Rng.Next($glyphs.Count)] }
     }
     HideCursor
-    for ($r = 0; $r -lt $rows; $r++) { WL "" }
+    for ($ry = 0; $ry -lt $rows; $ry++) { WL "" }
     $frames = 22
     for ($f = 0; $f -lt $frames; $f++) {
         $grid = New-Object 'string[,]' $rows, $cols
@@ -586,9 +586,9 @@ function Burst {
         }
         $sb = New-Object Text.StringBuilder
         [void]$sb.Append("$E[${rows}A")
-        for ($r = 0; $r -lt $rows; $r++) {
+        for ($ry = 0; $ry -lt $rows; $ry++) {
             [void]$sb.Append("`r$E[2K     ")
-            for ($c = 0; $c -lt $cols; $c++) { [void]$sb.Append($(if ($grid[$r, $c]) { $grid[$r, $c] } else { " " })) }
+            for ($c = 0; $c -lt $cols; $c++) { [void]$sb.Append($(if ($grid[$ry, $c]) { $grid[$ry, $c] } else { " " })) }
             [void]$sb.Append("$R`n")
         }
         W $sb.ToString(); Start-Sleep -Milliseconds 30
@@ -648,8 +648,8 @@ function Get-SetupUrl([int]$tries = 70) {
     try {
         for ($i = 0; $i -lt $tries; $i++) {
             if ($i % 6 -eq 0) {
-                $r = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.SETUP_URL"
-                if ($r -match 'result=1, data="(http[^"]+)"') { return $Matches[1] }
+                $reply = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.SETUP_URL"
+                if ($reply -match 'result=1, data="(http[^"]+)"') { return $Matches[1] }
             }
             SpinFrame "Waiting for Veil to open on the TV"; Start-Sleep -Milliseconds 150
         }
@@ -682,9 +682,9 @@ function Show-SetupQr($url) {
         $sb = New-Object Text.StringBuilder
         [void]$sb.Append("  $Faint$($G.Bar)$R   ")
         for ($x = 0; $x -lt $tot; $x++) {
-            $mx = $x - $q; $t = $y - $q; $b = $y + 1 - $q
+            $mx = $x - $q; $t = $y - $q; $bm = $y + 1 - $q
             $top = ($mx -ge 0 -and $mx -lt $n -and $t -ge 0 -and $t -lt $n -and $m[$t, $mx])
-            $bot = ($mx -ge 0 -and $mx -lt $n -and $b -ge 0 -and $b -lt $n -and $m[$b, $mx])
+            $bot = ($mx -ge 0 -and $mx -lt $n -and $bm -ge 0 -and $bm -lt $n -and $m[$bm, $mx])
             [void]$sb.Append($(if ($top) { $fgD } else { $fgL })).Append($(if ($bot) { $bgD } else { $bgL })).Append($half)
         }
         [void]$sb.Append($R)
@@ -825,14 +825,14 @@ function Backup-Tv($sdk) {
 function Read-Backup {
     $file = "$Dir\tv-backup-$(TvId).txt"
     if (-not (Test-Path $file)) { return $null }
-    $b = @{}
-    foreach ($l in [IO.File]::ReadAllLines($file)) { $i = $l.IndexOf("="); if ($i -gt 0) { $b[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
-    return $b
+    $bk = @{}
+    foreach ($l in [IO.File]::ReadAllLines($file)) { $i = $l.IndexOf("="); if ($i -gt 0) { $bk[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
+    return $bk
 }
 
 function Export-VeilSettings {
-    $r = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.EXPORT_SETTINGS"
-    if ($r -notmatch "result=1") { return $null }
+    $reply = Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.EXPORT_SETTINGS"
+    if ($reply -notmatch "result=1") { return $null }
     $json = Sh "cat /sdcard/Android/data/$Pkg/files/veil-settings.json"
     Sh "rm /sdcard/Android/data/$Pkg/files/veil-settings.json" | Out-Null
     if ($json -notmatch "veilSettings") { return $null }
@@ -922,10 +922,11 @@ function Install-Veil($sdk) {
     if ((Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -notmatch [regex]::Escape($Pkg)) {
         Info "This TV opens its own home screen first; Veil takes over when you press Home (a short flash is normal)."
     }
+    # Open Veil on its phone setup screen (every install from here, updates included; Veil's own updates don't).
+    $setupAsked = (Sh "am broadcast -f 0x20 -n $Pkg/.SettingsTransfer -a $Pkg.OPEN_SETUP") -match "result=1"
     Sh "am start -a android.intent.action.MAIN -c android.intent.category.HOME" | Out-Null
     $took = Elapsed
-    # A fresh install opens on the setup screen; after an update it's only there if setup wasn't finished.
-    $url = Get-SetupUrl $(if ($Script:ExpectSetup) { 70 } else { 20 })
+    $url = Get-SetupUrl $(if ($Script:ExpectSetup -or $setupAsked) { 70 } else { 20 })
     $qr = $false
     if ($url) { $qr = Show-SetupQr $url }
     $Script:StepAt = $Script:StepNames.Count + 1; Draw-Header
@@ -935,25 +936,25 @@ function Install-Veil($sdk) {
     Chime
     Burst
     $next = if ($qr) { @("Scan the code above to choose your tracker,", "ad blocking, theme and more.") }
-            elseif ($Script:ExpectSetup) { @("Look at your TV: scan the code on the screen", "with your phone to finish setting Veil up.") }
-            else { @("Your settings and sign-ins are as they were.", "Press Home on the remote to see it.") }
+            elseif ($Script:ExpectSetup -or $setupAsked) { @("Look at your TV: scan the code on the screen", "with your phone to finish setting Veil up.") }
+            else { @("Your settings and sign-ins are as they were.", "Open the Veil menu > Set up from your phone to change them.") }
     Card (@("*Veil is ready", "Installed on your $($Script:Model) in $took.", "") + $next + @("", "Veil updates itself from now on. To remove it,", "run this installer again and choose Remove."))
     WL ""
 }
 
 function Remove-Veil($sdk) {
-    $b = Read-Backup
+    $bk = Read-Backup
     Section 3 "Restore"
-    if (-not $b) { Warn "No saved settings for this TV on this computer; Android will use its defaults." }
+    if (-not $bk) { Warn "No saved settings for this TV on this computer; Android will use its defaults." }
     if (-not (Confirm "Remove Veil and restore the TV's original settings?" $false)) { Fail "Stopped. Nothing was changed." }
     HideCursor; SpinFrame "Restoring the TV"
-    if ($b -and $b.home_role -and $sdk -ge 29) { Sh "cmd role add-role-holder --user 0 android.app.role.HOME $($b.home_role)" | Out-Null }
-    if ($b -and $b.home_activity -match "/") { Sh "cmd package set-home-activity --user 0 $($b.home_activity)" | Out-Null }
-    if ($b) {
-        if ($b.screensaver_components -and $b.screensaver_components -ne "null") { Sh "settings put secure screensaver_components $($b.screensaver_components)" | Out-Null }
+    if ($bk -and $bk.home_role -and $sdk -ge 29) { Sh "cmd role add-role-holder --user 0 android.app.role.HOME $($bk.home_role)" | Out-Null }
+    if ($bk -and $bk.home_activity -match "/") { Sh "cmd package set-home-activity --user 0 $($bk.home_activity)" | Out-Null }
+    if ($bk) {
+        if ($bk.screensaver_components -and $bk.screensaver_components -ne "null") { Sh "settings put secure screensaver_components $($bk.screensaver_components)" | Out-Null }
         else { Sh "settings delete secure screensaver_components" | Out-Null }
         foreach ($k in "private_dns_mode", "private_dns_specifier") {
-            if ($b[$k] -and $b[$k] -ne "null") { Sh "settings put global $k $($b[$k])" | Out-Null } else { Sh "settings delete global $k" | Out-Null }
+            if ($bk[$k] -and $bk[$k] -ne "null") { Sh "settings put global $k $($bk[$k])" | Out-Null } else { Sh "settings delete global $k" | Out-Null }
         }
     }
     $left = ((Sh "settings get secure enabled_accessibility_services") -split ":" | Where-Object { $_ -and $_ -ne "null" -and $_ -ne $A11y }) -join ":"
