@@ -979,6 +979,22 @@ function Fail-Code($text) {
 
 function TvId { Sh "settings get secure android_id" }
 
+# A copy of the backup also lives on the TV, in a folder only ADB can reach that stays when Veil is removed,
+# so Remove can restore the TV from any computer or phone, not only the one that installed Veil. The same file
+# and format as install.sh and the phone app.
+$TvBackup = "/data/local/tmp/veil-backup.txt"
+# One argument for the TV's shell, exactly as written (spaces, $ and quotes included).
+function Q([string]$s) { "'" + ($s -replace "'", "'\''") + "'" }
+function Read-TvBackup {
+    $text = Sh "cat $TvBackup 2>/dev/null"
+    if ($text -match "(?m)^private_dns_mode=") { return $text }
+    return $null
+}
+function Save-TvBackup([string]$text) {
+    $quoted = ($text -split "`r?`n" | Where-Object { $_ } | ForEach-Object { Q $_ }) -join " "
+    Sh "printf '%s\n' $quoted > $TvBackup" | Out-Null
+}
+
 # The TV's own launcher (skipping Veil, setup/recovery screens and the fallback), for backups taken while an
 # older Veil is already installed: "original settings" must never point back at Veil.
 function Get-StockHome {
@@ -990,7 +1006,16 @@ function Get-StockHome {
 
 function Backup-Tv($sdk) {
     $file = "$Dir\tv-backup-$(TvId).txt"
-    if (Test-Path $file) { Done "The TV's original settings are saved (from an earlier run)"; return }
+    if (Test-Path $file) {
+        if (-not (Read-TvBackup)) { Save-TvBackup ([IO.File]::ReadAllText($file)) }   # saved before the TV kept its own copy
+        Done "The TV's original settings are saved (from an earlier run)"; return
+    }
+    $onTv = Read-TvBackup
+    if ($onTv) {
+        New-Item -ItemType Directory -Force $Dir | Out-Null
+        [IO.File]::WriteAllText($file, $onTv)
+        Done "The TV's original settings are saved (on the TV, from an earlier install)"; return
+    }
     $homeRole = if ($sdk -ge 29) { Sh "cmd role get-role-holders --user 0 android.app.role.HOME" } else { "" }
     $resolved = ((Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -split "`n" | Select-Object -Last 1).Trim()
     $saver = Sh "settings get secure screensaver_components"
@@ -1015,14 +1040,17 @@ function Backup-Tv($sdk) {
     )
     New-Item -ItemType Directory -Force $Dir | Out-Null
     [IO.File]::WriteAllLines($file, $lines)
+    Save-TvBackup ($lines -join "`n")
     Done "Saved the TV's current settings, so everything can be undone"
 }
 
+# This computer's backup of the TV, else the copy on the TV itself.
 function Read-Backup {
     $file = "$Dir\tv-backup-$(TvId).txt"
-    if (-not (Test-Path $file)) { return $null }
+    $text = if (Test-Path $file) { [IO.File]::ReadAllText($file) } else { Read-TvBackup }
+    if (-not $text) { return $null }
     $bk = @{}
-    foreach ($l in [IO.File]::ReadAllLines($file)) { $i = $l.IndexOf("="); if ($i -gt 0) { $bk[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
+    foreach ($l in ($text -split "`r?`n")) { $i = $l.IndexOf("="); if ($i -gt 0) { $bk[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
     return $bk
 }
 
@@ -1170,7 +1198,7 @@ function Install-Veil($sdk) {
 function Remove-Veil($sdk) {
     $bk = Read-Backup
     Section 3 "Restore"
-    if (-not $bk) { Warn "No saved settings for this TV on this computer; Android will use its defaults." }
+    if (-not $bk) { Warn "No saved settings for this TV. Veil's own changes are undone; the rest stays as it is." }
     if (-not (Confirm "Remove Veil and restore the TV's original settings?" $false)) { Fail "Stopped. Nothing was changed." }
     HideCursor; SpinFrame "Restoring the TV"
     if ($bk -and $bk.home_role -and $sdk -ge 29) { Sh "cmd role add-role-holder --user 0 android.app.role.HOME $($bk.home_role)" | Out-Null }
@@ -1181,6 +1209,16 @@ function Remove-Veil($sdk) {
         foreach ($k in "private_dns_mode", "private_dns_specifier") {
             if ($bk[$k] -and $bk[$k] -ne "null") { Sh "settings put global $k $($bk[$k])" | Out-Null } else { Sh "settings delete global $k" | Out-Null }
         }
+    } else {
+        # Nothing saved anywhere: undo what is clearly Veil's (its ad blocking, its screensaver), so the TV isn't
+        # left filtering through Veil's DNS with no Veil to switch it off.
+        $mode = Sh "settings get global private_dns_mode"
+        $dnsName = Sh "settings get global private_dns_specifier"
+        if ($mode -eq "hostname" -and $dnsName -match '^(dns\.adguard-dns\.com|[A-Za-z0-9]+\.dns\.nextdns\.io)$') {
+            Sh "settings put global private_dns_mode opportunistic" | Out-Null
+            Sh "settings delete global private_dns_specifier" | Out-Null
+        }
+        if ((Sh "settings get secure screensaver_components") -match [regex]::Escape($Pkg)) { Sh "settings delete secure screensaver_components" | Out-Null }
     }
     $left = ((Sh "settings get secure enabled_accessibility_services") -split ":" | Where-Object { $_ -and $_ -ne "null" -and $_ -ne $A11y }) -join ":"
     if ($left) { Sh "settings put secure enabled_accessibility_services $left" | Out-Null }

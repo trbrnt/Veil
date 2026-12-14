@@ -1080,9 +1080,32 @@ stock_home() {
         sed 's/^ *//' | grep -E '^[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+$' | grep -v -F "$PKG" | grep -viE 'setup|recovery|fallback' | head -1
 }
 
+# A copy of the backup also lives on the TV, in a folder only ADB can reach that stays when Veil is removed,
+# so Remove can restore the TV from any computer or phone, not only the one that installed Veil. The same file
+# and format as install.ps1 and the phone app.
+TV_BACKUP=/data/local/tmp/veil-backup.txt
+# One argument for the TV's shell, exactly as written (spaces, $ and quotes included).
+tv_quote() { local s=$1; s=${s//\'/\'\\\'\'}; printf "'%s'" "$s"; }
+read_tv_backup() {
+    local t; t=$(sh_tv "cat $TV_BACKUP 2>/dev/null")
+    case "$t" in *private_dns_mode=*) printf '%s\n' "$t" ;; *) return 1 ;; esac
+}
+save_tv_backup() {
+    local line quoted=""
+    while IFS= read -r line || [ -n "$line" ]; do [ -n "$line" ] && quoted="$quoted $(tv_quote "$line")"; done < "$1"
+    sh_tv "printf '%s\\n'$quoted > $TV_BACKUP" >/dev/null
+}
+
 backup_tv() {
-    local f; f="$DIR/tv-backup-$(tv_id).txt"
-    if [ -f "$f" ]; then good "The TV's original settings are saved (from an earlier run)"; return; fi
+    local f t; f="$DIR/tv-backup-$(tv_id).txt"
+    if [ -f "$f" ]; then
+        read_tv_backup >/dev/null || save_tv_backup "$f"   # saved before the TV kept its own copy
+        good "The TV's original settings are saved (from an earlier run)"; return
+    fi
+    if t=$(read_tv_backup); then
+        mkdir -p "$DIR"; printf '%s\n' "$t" > "$f"
+        good "The TV's original settings are saved (on the TV, from an earlier install)"; return
+    fi
     local role="" act saver list on mode host stock
     [ "$SDK" -ge 29 ] && role=$(sh_tv "cmd role get-role-holders --user 0 android.app.role.HOME")
     act=$(sh_tv 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' | tail -1)
@@ -1112,10 +1135,16 @@ backup_tv() {
         echo "private_dns_mode=$mode"
         echo "private_dns_specifier=$host"
     } > "$f"
+    save_tv_backup "$f"
     good "Saved the TV's current settings, so everything can be undone"
 }
 
-backup_value() { local f; f="$DIR/tv-backup-$(tv_id).txt"; [ -f "$f" ] && grep "^$1=" "$f" | head -1 | cut -d= -f2-; }
+# This computer's backup of the TV, else the copy on the TV itself (into BACKUP; empty when there's none).
+load_backup() {
+    local f; f="$DIR/tv-backup-$(tv_id).txt"
+    if [ -f "$f" ]; then BACKUP=$(cat "$f"); else BACKUP=$(read_tv_backup) || BACKUP=""; fi
+}
+backup_value() { printf '%s\n' "$BACKUP" | grep "^$1=" | head -1 | cut -d= -f2-; }
 
 export_settings() {
     sh_tv "am broadcast -f 0x20 -n $PKG/.SettingsTransfer -a $PKG.EXPORT_SETTINGS" | grep -q "result=1" || return 1
@@ -1261,13 +1290,13 @@ install_veil() {
 }
 
 remove_veil() {
-    local f v k list left
-    f="$DIR/tv-backup-$(tv_id).txt"
+    local v k list left
+    load_backup
     section 3 "Restore"
-    [ -f "$f" ] || warn "No saved settings for this TV on this computer; Android will use its defaults."
+    [ -n "$BACKUP" ] || warn "No saved settings for this TV. Veil's own changes are undone; the rest stays as it is."
     confirm "Remove Veil and restore the TV's original settings?" no || fail "Stopped. Nothing was changed."
     hide_cursor; spin_frame "Restoring the TV"
-    if [ -f "$f" ]; then
+    if [ -n "$BACKUP" ]; then
         v=$(backup_value home_role); [ -n "$v" ] && [ "$SDK" -ge 29 ] && sh_tv "cmd role add-role-holder --user 0 android.app.role.HOME $v" >/dev/null
         v=$(backup_value home_activity); case "$v" in */*) sh_tv "cmd package set-home-activity --user 0 $v" >/dev/null ;; esac
         v=$(backup_value screensaver_components)
@@ -1276,6 +1305,15 @@ remove_veil() {
             v=$(backup_value $k)
             if [ -n "$v" ] && [ "$v" != null ]; then sh_tv "settings put global $k $v" >/dev/null; else sh_tv "settings delete global $k" >/dev/null; fi
         done
+    else
+        # Nothing saved anywhere: undo what is clearly Veil's (its ad blocking, its screensaver), so the TV isn't
+        # left filtering through Veil's DNS with no Veil to switch it off.
+        if [ "$(sh_tv 'settings get global private_dns_mode')" = hostname ] &&
+            sh_tv 'settings get global private_dns_specifier' | grep -q -x -E 'dns\.adguard-dns\.com|[A-Za-z0-9]+\.dns\.nextdns\.io'; then
+            sh_tv "settings put global private_dns_mode opportunistic" >/dev/null
+            sh_tv "settings delete global private_dns_specifier" >/dev/null
+        fi
+        case "$(sh_tv 'settings get secure screensaver_components')" in *"$PKG"*) sh_tv "settings delete secure screensaver_components" >/dev/null ;; esac
     fi
     list=$(sh_tv "settings get secure enabled_accessibility_services")
     left=$(printf '%s' "$list" | tr ':' '\n' | grep -v -x -e "$A11Y" -e null -e '' | paste -sd: -)
