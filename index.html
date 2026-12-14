@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veil">
 <meta property="og:title" content="Veil: private, ad-free launcher for Google TV and Android TV">
-<meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. One-command install, no ads, Continue Watching that opens in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
+<meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. Installs from your phone, no ads, Continue Watching that opens in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
 <meta property="og:url" content="https://trbrnt.github.io/Veil/">
 <meta property="og:image" content="https://trbrnt.github.io/Veil/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -171,6 +171,24 @@ section.band + section.band { border-top: 1px solid var(--line); }
 .copybtn { flex: none; font: 700 .82rem var(--font); cursor: pointer; border-radius: 10px; padding: 10px 14px; border: 0; background: var(--theme-accent); color: var(--on-fill); min-width: 74px; transition: transform .15s ease; }
 .copybtn:active { transform: scale(.96); }
 .where { font-size: .88rem; color: var(--muted); margin-top: 12px; }
+.tabs .easy { font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-left: 6px; opacity: .75; }
+/* Android phone: download the app (QR for people reading this on a computer) */
+.get { display: flex; align-items: center; gap: 18px; background: var(--term); border: 1px solid var(--line); border-radius: 14px; padding: 14px; color: #E8EAEE; }
+.get .dl { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.get .dl a { justify-content: center; }
+.get .dl small { color: #7C8190; font-size: .78rem; text-align: center; }
+.get .qr { flex: none; display: grid; gap: 6px; justify-items: center; font-size: .72rem; color: #7C8190; }
+.get .qr img { width: 112px; height: 112px; border-radius: 10px; display: block; }
+[hidden] { display: none !important; }
+.phoneshot { margin: 0; display: grid; place-items: center; min-width: 0; }
+.phoneshot .frame { width: min(300px, 100%); border-radius: 36px; border: 10px solid #1C1F27; background: #0E1116; overflow: hidden; box-shadow: 0 30px 80px -40px rgba(0,0,0,.8); }
+.phoneshot img { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .get .qr { display: none; } }
+@media (max-width: 540px) {
+  .tabs { display: flex; width: 100%; }
+  .tabs button { flex: 1; padding: 8px 6px; font-size: .8rem; white-space: nowrap; }
+  .tabs .easy { display: none; }
+}
 .steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 16px; counter-reset: s; }
 .steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; counter-increment: s; color: var(--muted); font-size: .96rem; }
 .steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-weight: 800; font-size: .9rem; }
@@ -331,34 +349,53 @@ footer .links a:hover { color: var(--text); }
     <div class="wrap">
       <div class="head center reveal">
         <p class="eyebrow">Install</p>
-        <h2>One command. Everything over Wi-Fi.</h2>
-        <p class="lead">No cables, no keys, no building. The installer finds your TV, saves its settings so you can undo everything, installs the latest Veil and opens the setup on your phone.</p>
+        <h2>Install it from your phone. Everything over Wi-Fi.</h2>
+        <p class="lead">No computer, no cables, no keys. The Veil Installer app finds your TV, saves its settings so you can undo everything, installs the latest Veil and walks you through the setup.</p>
       </div>
       <div class="install-grid reveal">
         <div class="panel">
-          <div class="tabs" role="tablist" aria-label="Your computer">
-            <button type="button" role="tab" id="tab-win" aria-selected="true" aria-controls="cmd-box" data-os="win">Windows</button>
-            <button type="button" role="tab" id="tab-sh" aria-selected="false" aria-controls="cmd-box" data-os="sh">macOS / Linux</button>
+          <div class="tabs" role="tablist" aria-label="Install with">
+            <button type="button" role="tab" id="tab-phone" aria-selected="true" data-os="phone">Android phone<span class="easy">Easiest</span></button>
+            <button type="button" role="tab" id="tab-win" aria-selected="false" data-os="win">Windows</button>
+            <button type="button" role="tab" id="tab-sh" aria-selected="false" data-os="sh">macOS / Linux</button>
           </div>
-          <div class="cmd" id="cmd-box" role="tabpanel" data-os="win">
+          <div class="get" id="get-box">
+            <div class="dl">
+              <a class="pill primary" href="https://github.com/trbrnt/Veil/releases/download/installer/veil-installer.apk">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                Download Veil Installer
+              </a>
+              <small>Android app (APK) · free · open source</small>
+            </div>
+            <div class="qr"><img src="installer-qr.svg" width="112" height="112" alt="QR code linking to the Veil Installer download">On a computer? Scan it</div>
+          </div>
+          <div class="cmd" id="cmd-box" data-os="win" hidden>
             <pre id="cmd">irm https://trbrnt.github.io/Veil/install.ps1 | iex</pre>
             <button type="button" class="copybtn" id="copy">Copy</button>
           </div>
-          <p class="where" id="where">Paste it into <b>PowerShell</b> on a computer on the same Wi-Fi as the TV.</p>
-          <ol class="steps">
+          <p class="where" id="where">Install it on an <b>Android phone</b> on the same Wi-Fi as the TV. Your phone may ask you to allow installing apps from your browser.</p>
+          <ol class="steps" id="steps-phone">
+            <li><span><b>Turn on Developer options on the TV</b>Settings › System › About, then click <i>Build</i> 7 times. Turn on <i>Wireless debugging</i> and choose <i>Pair device with pairing code</i>.</span></li>
+            <li><span><b>Open the app and type the code</b>It finds the TV by itself and installs Veil. About two minutes.</span></li>
+            <li><span><b>Set up Veil, right in the app</b>Pick your tracker, ad blocking and theme. From then on Veil updates itself.</span></li>
+          </ol>
+          <ol class="steps" id="steps-pc" hidden>
             <li><span><b>Turn on Developer options on the TV</b>Settings › System › About, then click <i>Build</i> 7 times. Turn on <i>Wireless debugging</i> (or USB / Network debugging).</span></li>
             <li><span><b>Run the command and follow along</b>You'll type the pairing code the TV shows. It takes about two minutes.</span></li>
             <li><span><b>Finish on your phone</b>Scan the code on the TV to pick your tracker, ad blocking and theme. From then on Veil updates itself.</span></li>
           </ol>
         </div>
-        <div class="term" id="term" aria-label="What the Windows installer looks like">
+        <figure class="phoneshot" id="phoneshot">
+          <div class="frame"><img src="screenshots/installer-app.jpg" width="600" height="778" alt="The Veil Installer app on a phone, installing Veil: paired, connected, downloaded with the checksum verified, the TV's settings saved, installing now"></div>
+        </figure>
+        <div class="term" id="term" aria-label="What the Windows installer looks like" hidden>
           <div class="bar"><i></i><i></i><i></i><span>Windows PowerShell</span></div>
 <div class="body"><span class="ln" style="--i:0"> <span class="t-white">veil</span><span class="t-lime">.</span>   <span class="t-green">●</span> Prepare <span class="t-green">━━</span> <span class="t-green">●</span> Connect <span class="t-green">━━</span> <span class="t-lime">◆</span> <span class="t-white">Install</span> <span class="t-faint">──</span> <span class="t-faint">○</span> <span class="t-dim">Set up</span></span><span class="t-rule"></span><span class="ln" style="--i:1"> <span class="t-faint">│</span></span><span class="ln" style="--i:1"> <span class="t-faint">├─</span> <span class="t-chip"> 2 </span>  <span class="t-white">Connect to your TV</span>  <span class="t-faint">──────</span> <span class="t-dim">2/4</span></span><span class="ln" style="--i:2"> <span class="t-green">◇</span>  Found the TV at 192.168.x.x</span><span class="ln" style="--i:3"> <span class="t-green">◇</span>  Paired with the TV</span><span class="ln" style="--i:4"> <span class="t-green">◇</span>  Saved the TV's settings, so everything can be undone</span><span class="ln" style="--i:5"> <span class="t-faint">│</span></span><span class="ln" style="--i:5"> <span class="t-faint">├─</span> <span class="t-chip"> 3 </span>  <span class="t-white">Install</span>  <span class="t-faint">─────────────────</span> <span class="t-dim">3/4</span></span><span class="ln" style="--i:6"> <span class="t-green">◇</span>  Downloaded Veil · checksum verified</span><span class="ln" style="--i:7"> <span class="t-lime spin">◆</span>  <span class="t-white">Installing Veil on the TV</span><span class="t-dim"> …</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span>  <span class="t-dim">Next: permissions, Home button, screensaver,</span></span><span class="ln" style="--i:8"> <span class="t-faint">│</span>  <span class="t-dim">then a QR code for the setup on your phone.</span></span></div>
         </div>
       </div>
       <div class="note reveal">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Undo any time: run it again and choose <i>Remove Veil</i>.</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Open source: <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.ps1">install.ps1</a> · <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.sh">install.sh</a></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Undo any time: open the app (or run the command) again and choose <i>Remove Veil</i>.</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Open source: <a href="https://github.com/trbrnt/Veil/tree/main/source/installer">the app</a> · <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.ps1">install.ps1</a> · <a href="https://github.com/trbrnt/Veil/blob/gh-pages/install.sh">install.sh</a></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Rather build it yourself? <a href="https://github.com/trbrnt/Veil#build-from-source">Build from source</a></span>
       </div>
     </div>
@@ -485,8 +522,8 @@ footer .links a:hover { color: var(--text); }
         <details><summary>How does Veil update?</summary><p>It checks GitHub for new releases and shows a dot on the "veil" button when one is out. Choose <i>Update now</i> in the Veil menu: it downloads, checks and installs it, then reopens by itself. No computer needed.</p></details>
         <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
         <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
-        <details id="install-reports"><summary>Does the installer send anything about me?</summary><p>Only if you say yes. After connecting, the installer asks whether to send one anonymous install report, so people with the same TV can see that Veil works on it. That report holds the TV's brand, model and codename, the Android and Veil versions, Windows/macOS/Linux, whether it worked (or the step and short error code where it stopped), and a random number made up on your computer, so the same TV is counted once. Never your name, accounts, Wi-Fi, apps or what you watch, and IP addresses aren't stored. Reports are kept for 400 days. Once 3 TVs of a model have Veil running, the installer tells the next person "Works on your TV". The code that receives the reports is <a href="https://github.com/trbrnt/Veil/tree/main/reports">open source</a> too. Veil itself never sends reports.</p></details>
-        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. The installer grants them for you, from your own computer.</p></details>
+        <details id="install-reports"><summary>Does the installer send anything about me?</summary><p>Only if you say yes. After connecting, the installer asks whether to send one anonymous install report, so people with the same TV can see that Veil works on it. That report holds the TV's brand, model and codename, the Android and Veil versions, which installer (the phone app, Windows, macOS or Linux), whether it worked (or the step and short error code where it stopped), and a random number made up on your phone or computer, so the same TV is counted once. Never your name, accounts, Wi-Fi, apps or what you watch, and IP addresses aren't stored. Reports are kept for 400 days. Once 3 TVs of a model have Veil running, the installer tells the next person "Works on your TV". The code that receives the reports is <a href="https://github.com/trbrnt/Veil/tree/main/reports">open source</a> too. Veil itself never sends reports.</p></details>
+        <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB (wireless debugging). The Veil Installer app grants them for you, from your own phone (or the script, from your computer), so both are downloaded from GitHub instead.</p></details>
       </div>
     </div>
   </section>
@@ -547,19 +584,24 @@ footer .links a:hover { color: var(--text); }
     });
   });
 
-  // Install tabs: Windows or macOS/Linux, guessed from the browser.
+  // Install tabs: the Android phone app (the easiest, shown first), or a command for Windows / macOS / Linux.
   var CMDS = {
+    phone: { where: 'Install it on an <b>Android phone</b> on the same Wi-Fi as the TV. Your phone may ask you to allow installing apps from your browser.' },
     win: { cmd: 'irm https://trbrnt.github.io/Veil/install.ps1 | iex', where: 'Paste it into <b>PowerShell</b> on a computer on the same Wi-Fi as the TV.' },
     sh:  { cmd: 'curl -fsSL https://trbrnt.github.io/Veil/install.sh | bash', where: 'Paste it into <b>Terminal</b> on a computer on the same Wi-Fi as the TV.' }
   };
   var box = document.getElementById('cmd-box'), pre = document.getElementById('cmd'), where = document.getElementById('where');
+  var get = document.getElementById('get-box'), shot = document.getElementById('phoneshot'), termBox = document.getElementById('term');
+  var stepsPhone = document.getElementById('steps-phone'), stepsPc = document.getElementById('steps-pc');
   function pick(os) {
-    box.dataset.os = os; pre.textContent = CMDS[os].cmd; where.innerHTML = CMDS[os].where;
+    var phone = os === 'phone';
+    get.hidden = !phone; stepsPhone.hidden = !phone; shot.hidden = !phone;
+    box.hidden = phone; stepsPc.hidden = phone; termBox.hidden = phone;
+    if (!phone) { box.dataset.os = os; pre.textContent = CMDS[os].cmd; termBox.classList.add('play'); }
+    where.innerHTML = CMDS[os].where;
     document.querySelectorAll('.tabs button').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.os === os ? 'true' : 'false'); });
   }
   document.querySelectorAll('.tabs button').forEach(function (t) { t.addEventListener('click', function () { pick(t.dataset.os); }); });
-  var ua = navigator.userAgent;
-  if (/Mac|Linux|X11/.test(ua) && !/Android|iPhone|iPad/.test(ua)) pick('sh');
 
   var copy = document.getElementById('copy');
   copy.addEventListener('click', function () {
