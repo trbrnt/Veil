@@ -1,5 +1,14 @@
 {
  "v": 1,
  "works_at": 3,
- "tvs": []
+ "tvs": [
+  {
+   "key": "google|google tv streamer|kirkwood",
+   "name": "Google TV Streamer 4K",
+   "tvs": 3,
+   "android": [
+    "14"
+   ]
+  }
+ ]
 }
