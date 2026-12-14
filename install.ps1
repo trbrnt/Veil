@@ -13,6 +13,12 @@
 # For testing a specific release: $env:VEIL_VERSION = "3.0.0" before running it.
 # For testing a local build: $env:VEIL_APK = "C:\path\to\veil.apk" (installed instead of downloading).
 #
+# Install reports: after connecting, it asks whether to send one anonymous report when it's done (Yes is
+# preselected; nothing is sent on No). The report holds the TV's brand, model and codename, the Android and
+# Veil versions, "windows", whether it worked (or the step and short code where it stopped) and a random
+# number made up for this TV, so the same TV isn't counted twice. The list of TVs Veil is known to work on
+# is read from GitHub. The receiving end is open source too: reports/ in the repository.
+#
 # This file is plain ASCII on purpose (special characters are built with [char]), so it reads the same
 # however it's downloaded.
 
@@ -26,6 +32,10 @@ $Dir = "$env:LOCALAPPDATA\Veil-installer"
 $AdbExe = "$Dir\platform-tools\adb.exe"
 $A11y = "$Pkg/$Pkg.HomeButtonService"
 $Script:Serial = $null
+$ReportUrl = if ($env:VEIL_REPORTS) { "$($env:VEIL_REPORTS)/v1/report" } else { "https://veil-reports.veil-launcher.workers.dev/v1/report" }
+$TvListUrl = if ($env:VEIL_REPORTS) { "$($env:VEIL_REPORTS)/v1/tvs.json" } else { "https://raw.githubusercontent.com/$Repo/data/tvs.json" }
+$Script:Report = $null     # the install report, filled in once the person says yes
+$Script:Stage = "download"; $Script:Kind = "install"; $Script:FailText = ""
 
 # ==== Look ===========================================================================================
 
@@ -202,7 +212,7 @@ function Done($t) {
     WL "`r$E[2K  $Green$($G.Done)$R  $Txt$t$R"
 }
 function Warn($t) { WL "  $Amber$($G.Warn)$R  $Amber$t$R" }
-function Fail($t) { WL "  $Faint$($G.Bar)$R"; WL "  $Red$($G.Fail)$R  $Red$t$R"; WL "  $Faint$($G.End)$R"; throw "stop" }
+function Fail($t) { $Script:FailText = $t; WL "  $Faint$($G.Bar)$R"; WL "  $Red$($G.Fail)$R  $Red$t$R"; WL "  $Faint$($G.End)$R"; throw "stop" }
 
 # "VEIL" in block letters (# = full block, the rest are box-drawing pieces), plus Veil's lime full stop.
 $LogoMap = @{ '#' = [char]0x2588; '7' = [char]0x2557; '|' = [char]0x2551; 'F' = [char]0x2554; '=' = [char]0x2550; 'J' = [char]0x255D; 'L' = [char]0x255A }
@@ -844,7 +854,8 @@ function Connect-Tv {
     if ($out -notmatch "connected") { Fail "Couldn't connect to $target ($out). Is this computer on the same network as the TV?" }
     if (-not (Wait-Authorized $target)) { Fail "The TV didn't allow the connection. Run the installer again and choose Allow on the TV." }
     $Script:Serial = $target
-    $model = Sh "getprop ro.product.model"
+    $Script:Tv = Get-TvInfo
+    $model = $Script:Tv.name
     $Script:Model = $model
     $sdk = [int](Sh "getprop ro.build.version.sdk")
     $release = Sh "getprop ro.build.version.release"
@@ -852,6 +863,116 @@ function Connect-Tv {
     Device-Card $model $release
     if ($sdk -lt 28) { Fail "Veil needs Android 9 or newer; this TV has Android $release." }
     return $sdk
+}
+
+# ---- Install reports (only sent when the person says yes) ----
+
+# TV names: the same rules as prettyName in reports/worker.js and pretty_name in install.sh.
+$Codenames = @{
+    kirkwood = "Google TV Streamer 4K"; sabrina = "Chromecast with Google TV (4K)"; boreal = "Chromecast with Google TV (HD)"
+    mdarcy = "NVIDIA SHIELD TV Pro"; sif = "NVIDIA SHIELD TV"; darcy = "NVIDIA SHIELD TV"; foster = "NVIDIA SHIELD TV"
+}
+$Brands = @{
+    tcl = "TCL"; lg = "LG"; lge = "LG"; nvidia = "NVIDIA"; tpv = "Philips"; philips = "Philips"; hisense = "Hisense"
+    onn = "onn."; walmart = "onn."; xiaomi = "Xiaomi"; sony = "Sony"; sharp = "Sharp"; google = "Google"; jvc = "JVC"
+    rca = "RCA"; jbl = "JBL"; mecool = "MECOOL"; iffalcon = "iFFALCON"; skyworth = "Skyworth"; toshiba = "Toshiba"
+    panasonic = "Panasonic"; thomson = "Thomson"; nokia = "Nokia"; motorola = "Motorola"; homatics = "Homatics"
+    ugoos = "Ugoos"; formuler = "Formuler"; dune = "Dune HD"; vu = "Vu"; realme = "realme"; bouygues = "Bouygues"
+}
+$GenericBrands = @("android", "alps", "generic", "unknown", "rockchip", "amlogic", "mediatek", "mtk", "realtek", "allwinner", "atv", "full")
+
+function Pretty-Name($brand, $manufacturer, $model, $device) {
+    $code = "$device".ToLower()
+    if ($Codenames.ContainsKey($code)) { return $Codenames[$code] }
+    $nm = @($brand, $manufacturer) | Where-Object { $_ -and ($GenericBrands -notcontains "$_".ToLower()) } | Select-Object -First 1
+    if (-not $nm) { return $model }
+    if ($Brands.ContainsKey("$nm".ToLower())) { $nm = $Brands["$nm".ToLower()] }
+    elseif ($nm -cmatch '^[a-z]+$|^[A-Z]{4,}$') { $nm = $nm.Substring(0, 1).ToUpper() + $nm.Substring(1).ToLower() }
+    if ($model.ToLower().StartsWith($nm.ToLower().TrimEnd("."))) { return $model }
+    return "$nm $model"
+}
+
+# Only letters, digits and a few signs, at most 48 characters: the report server refuses anything else.
+function Clean-Prop($text) {
+    $t = ("$text" -replace '[^A-Za-z0-9 ._()+/-]', '').Trim()
+    if ($t.Length -gt 48) { $t = $t.Substring(0, 48).Trim() }
+    if ($t) { $t } else { "unknown" }
+}
+
+function Get-TvInfo {
+    $tv = [ordered]@{
+        brand = Clean-Prop (Sh "getprop ro.product.brand"); manufacturer = Clean-Prop (Sh "getprop ro.product.manufacturer")
+        model = Clean-Prop (Sh "getprop ro.product.model"); device = Clean-Prop (Sh "getprop ro.product.device")
+    }
+    $rel = Sh "getprop ro.build.version.release"
+    $tv.android = if ($rel -match '^\d{1,2}(\.\d{1,2}){0,2}$') { $rel } elseif ($rel -match '^\d{1,2}') { $Matches[0] } else { "0" }
+    $tv.sdk = [int](Sh "getprop ro.build.version.sdk")
+    $tv.key = "$($tv.brand)|$($tv.model)|$($tv.device)".ToLower()
+    $tv.name = Pretty-Name $tv.brand $tv.manufacturer $tv.model $tv.device
+    return $tv
+}
+
+# A random number for this TV, made up here and kept on this computer (not taken from the TV).
+function Get-ReportId {
+    $file = "$Dir\tv-report-$(TvId).txt"
+    if (Test-Path $file) { $id = ([IO.File]::ReadAllText($file)).Trim(); if ($id -match '^[a-f0-9]{32}$') { return $id } }
+    $id = [guid]::NewGuid().ToString("N")
+    New-Item -ItemType Directory -Force $Dir | Out-Null
+    [IO.File]::WriteAllText($file, $id)
+    return $id
+}
+
+# "Works on your TV" (when 3 or more TVs like it installed and started Veil), then the question.
+function Ask-Report($tv) {
+    $known = $null
+    try {
+        $list = Invoke-RestMethod $TvListUrl -TimeoutSec 5 -Headers @{ "User-Agent" = "Veil-installer" }
+        $known = @($list.tvs) | Where-Object { $_.key -eq $tv.key } | Select-Object -First 1
+    } catch {}
+    Rail
+    if ($known) {
+        WL "  $Green$($G.On)$R  $B${Txt}Works on your $($known.name)$R"
+        Info "Veil is installed and running on $($known.tvs) TVs like yours."
+        Rail
+    }
+    WL "  $Acc$($G.Active)$R  $B${Txt}Help others with the same TV?$R"
+    Info "When it's finished, the installer can send one anonymous report. Only this:"
+    Info "  $Txt$($tv.name)$Dim $($G.Dot) Android $($tv.android) $($G.Dot) the Veil version $($G.Dot) Windows $($G.Dot) whether it worked"
+    Info "  (or the step where it stopped), and a random number so your TV is counted only once."
+    Info "Never sent: your name, accounts, Wi-Fi, apps or what you watch. IP addresses aren't stored."
+    Info "Details: trbrnt.github.io/Veil/#install-reports"
+    Rail
+    if ((Select-One "Send an anonymous install report?" @("Yes, send the report", "No, don't send anything")) -eq 0) {
+        $Script:Report = [ordered]@{
+            v = 1; tv = (Get-ReportId); brand = $tv.brand; manufacturer = $tv.manufacturer; model = $tv.model; device = $tv.device
+            android = $tv.android; sdk = $tv.sdk; veil = "test"; os = "windows"; kind = "install"
+            result = "ok"; stage = "done"; error = ""; started = $false; home_direct = $false
+        }
+    }
+}
+
+function Send-Report($result, $err = "", [bool]$started = $false, [bool]$homeDirect = $false) {
+    if (-not $Script:Report) { return $false }
+    $rep = $Script:Report
+    $rep.kind = $Script:Kind; $rep.result = $result; $rep.error = $err
+    $rep.stage = if ($result -eq "ok") { "done" } else { $Script:Stage }
+    $rep.started = $started; $rep.home_direct = $homeDirect
+    $Script:Report = $null   # once per run
+    try {
+        Invoke-RestMethod $ReportUrl -Method Post -ContentType "application/json" -TimeoutSec 6 `
+            -Headers @{ "User-Agent" = "Veil-installer" } -Body ($rep | ConvertTo-Json -Compress) | Out-Null
+        return $true
+    } catch { return $false }
+}
+
+# A short code for what went wrong (never the message itself).
+function Fail-Code($text) {
+    if ($text -match 'INSTALL_FAILED_[A-Z_]+') { return $Matches[0] }
+    if ($text -like "Stopped*") { return "said-no" }
+    if ($text -match 'checksum') { return "checksum" }
+    if ($text -match 'no Veil release|no APK') { return "no-release" }
+    if ($text -match '^Installing failed') { return "install-failed" }
+    return "failed"
 }
 
 # ---- Backups ----
@@ -943,6 +1064,7 @@ function Get-Release {
 
 function Install-Veil($sdk) {
     Section 3 "Install"
+    $Script:Stage = "download"
     if ($env:VEIL_APK) {
         if (-not (Test-Path $env:VEIL_APK)) { Fail "VEIL_APK points to a file that doesn't exist: $($env:VEIL_APK)" }
         $apk = $env:VEIL_APK
@@ -957,8 +1079,12 @@ function Install-Veil($sdk) {
         }
         Done "Downloaded Veil $ver $($G.Dot) checksum verified"
     }
+    if ($Script:Report) { $Script:Report.veil = if ($env:VEIL_APK) { "test" } else { $ver } }
+    $Script:Stage = "backup"
     Backup-Tv $sdk
     $installed = (Sh "pm list packages $Pkg") -match "(?m)^package:$([regex]::Escape($Pkg))\s*$"
+    $Script:Kind = if ($installed) { "update" } else { "install" }
+    $Script:Stage = "install"
     Rail
     if (-not (Confirm $(if ($installed) { "Update Veil on the TV to ${ver}?" } else { "Install Veil $ver on the TV?" }))) { Fail "Stopped. Nothing was installed." }
 
@@ -985,6 +1111,7 @@ function Install-Veil($sdk) {
     Done "Veil is installed"
 
     Section 4 "Set up"
+    $Script:Stage = "setup"
     HideCursor; SpinFrame "Setting things up"
     Sh "pm grant $Pkg android.permission.WRITE_SECURE_SETTINGS" | Out-Null
     Sh "pm grant $Pkg android.permission.RECORD_AUDIO" | Out-Null
@@ -1003,7 +1130,8 @@ function Install-Veil($sdk) {
     Sh "cmd package set-home-activity --user 0 $Pkg/.MainActivity" | Out-Null
     Sh "settings put secure screensaver_components $Pkg/$Pkg.VeilDream" | Out-Null
     Done "Home screen and screensaver"
-    if ((Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -notmatch [regex]::Escape($Pkg)) {
+    $homeDirect = (Sh "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME") -match [regex]::Escape($Pkg)
+    if (-not $homeDirect) {
         Info "This TV opens its own home screen first; Veil takes over when you press Home (a short flash is normal)."
     }
     # Open Veil on its phone setup screen (every install from here, updates included; Veil's own updates don't).
@@ -1031,6 +1159,11 @@ function Install-Veil($sdk) {
             elseif ($Script:ExpectSetup -or $setupAsked) { @("Look at your TV: scan the code on the screen", "with your phone to finish setting Veil up.") }
             else { @("Your settings and sign-ins are as they were.", "Open the Veil menu > Set up from your phone to change them.") }
     Card (@("*Veil is ready", "Installed on your $($Script:Model) in $took.", "") + $next + @("", "Veil updates itself from now on. To remove it,", "run this installer again and choose Remove."))
+    if ($Script:Report) {
+        # Started = Veil answered on the TV (gave its setup address, or is running).
+        $started = [bool]$url -or [bool](Sh "pidof $Pkg")
+        if (Send-Report "ok" "" $started $homeDirect) { WL ""; WL "  ${Dim}Thanks: the anonymous install report was sent.$R" }
+    }
     WL ""
 }
 
@@ -1082,9 +1215,15 @@ try {
     Get-Adb
     Section 2 "Connect to your TV"
     $sdk = Connect-Tv
-    if ($choice -eq 0) { Install-Veil $sdk } else { Remove-Veil $sdk }
+    if ($choice -eq 0) { Ask-Report $Script:Tv; Install-Veil $sdk } else { Remove-Veil $sdk }
 } catch {
-    if ("$_" -ne "stop") { WL ""; WL "  $Red$($G.Fail)$R  ${Red}Something went wrong: $_$R"; WL "" }
+    $unexpected = "$_" -ne "stop"
+    if ($unexpected) { WL ""; WL "  $Red$($G.Fail)$R  ${Red}Something went wrong: $_$R"; WL "" }
+    if ($Script:Report) {
+        $code = if ($unexpected) { "unexpected" } else { Fail-Code $Script:FailText }
+        $result = if ($code -eq "said-no") { "stopped" } else { "failed" }
+        if (Send-Report $result $code) { WL "  ${Dim}An anonymous report about this was sent, so it can be looked into.$R"; WL "" }
+    }
 } finally {
     # The test switches only apply to the run they were set for; don't let them linger in this window.
     Remove-Item Env:VEIL_APK, Env:VEIL_VERSION -ErrorAction SilentlyContinue

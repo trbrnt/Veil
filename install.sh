@@ -12,6 +12,12 @@
 #
 # For testing a specific release: VEIL_VERSION=3.0.0 before "bash".
 # For testing a local build: VEIL_APK=/path/to/veil.apk (installed instead of downloading).
+#
+# Install reports: after connecting, it asks whether to send one anonymous report when it's done (Yes is
+# preselected; nothing is sent on No). The report holds the TV's brand, model and codename, the Android and
+# Veil versions, "macos" or "linux", whether it worked (or the step and short code where it stopped) and a
+# random number made up for this TV, so the same TV isn't counted twice. The list of TVs Veil is known to
+# work on is read from GitHub. The receiving end is open source too: reports/ in the repository.
 
 set -u
 REPO="trbrnt/Veil"
@@ -20,13 +26,32 @@ DIR="$HOME/.veil-installer"
 ADB="$DIR/platform-tools/adb"
 A11Y="$PKG/$PKG.HomeButtonService"
 SERIAL=""
+REPORTS="${VEIL_REPORTS:-https://veil-reports.veil-launcher.workers.dev}"
+if [ -n "${VEIL_REPORTS:-}" ]; then TV_LIST="$VEIL_REPORTS/v1/tvs.tsv"; else TV_LIST="https://raw.githubusercontent.com/$REPO/data/tvs.tsv"; fi
+REPORT=""      # "yes" once the person agreed to send the install report
+STAGE=download; KIND=install; VER_SENT=test
 
 c() { printf '\033[%sm' "$1"; }
 say() { printf '  %s\n' "$*"; }
 step() { printf '\n  %s%s%s\n' "$(c 36)" "$*" "$(c 0)"; }
 ok() { printf '  %s[ok]%s %s\n' "$(c 32)" "$(c 0)" "$*"; }
 warn() { printf '  %s[!]%s %s\n' "$(c 33)" "$(c 0)" "$*"; }
-fail() { printf '\n  %s[x]%s %s\n\n' "$(c 31)" "$(c 0)" "$*"; [ -x "$ADB" ] && "$ADB" kill-server >/dev/null 2>&1; exit 1; }
+fail() {
+    printf '\n  %s[x]%s %s\n\n' "$(c 31)" "$(c 0)" "$*"
+    if [ "$REPORT" = yes ]; then
+        local code res=failed
+        case "$*" in
+            *INSTALL_FAILED_*) code=$(printf '%s' "$*" | grep -oE 'INSTALL_FAILED_[A-Z_]+' | head -1) ;;
+            Stopped*) code=said-no; res=stopped ;;
+            *checksum*) code=checksum ;;
+            *"no Veil release"*|*"no APK"*) code=no-release ;;
+            "Installing failed"*) code=install-failed ;;
+            *) code=failed ;;
+        esac
+        send_report "$res" "$code" false false && say "$(c 2)An anonymous report about this was sent, so it can be looked into.$(c 0)" && echo
+    fi
+    [ -x "$ADB" ] && "$ADB" kill-server >/dev/null 2>&1; exit 1
+}
 # The script itself comes in through the pipe, so answers are read from the keyboard.
 ask() { local a; printf '  %s ' "$1" > /dev/tty; IFS= read -r a < /dev/tty; printf '%s' "$a" | tr -d '[:space:]' ; }
 ask_raw() { local a; printf '  %s ' "$1" > /dev/tty; IFS= read -r a < /dev/tty; printf '%s' "$a"; }
@@ -35,6 +60,36 @@ yesno() { # yesno "question" [default y|n]
     a=$(ask "$1 [$hint]")
     [ -z "$a" ] && a="$d"
     case "$a" in [yYjJ]*) return 0 ;; *) return 1 ;; esac
+}
+# A menu like the Windows installer's: arrow keys and Enter, and the first option is picked unless you move.
+# select_one "question" "option" "option" ...; the number of the choice (0, 1, ...) ends up in $CHOSEN.
+select_one() {
+    local q="$1" sel=0 n i key rest; shift
+    n=$#
+    printf '\033[?25l' > /dev/tty
+    while :; do
+        {
+            printf '  %s%s%s\n' "$(c 1)" "$q" "$(c 0)"
+            i=0; for opt in "$@"; do
+                if [ "$i" -eq "$sel" ]; then printf '   %s> %s%s\n' "$(c '38;5;191')" "$opt" "$(c 0)"; else printf '     %s%s%s\n' "$(c 2)" "$opt" "$(c 0)"; fi
+                i=$((i + 1))
+            done
+            printf '  %suse the arrow keys and Enter%s\n' "$(c 2)" "$(c 0)"
+        } > /dev/tty
+        key=""; IFS= read -rsn1 key < /dev/tty
+        if [ "$key" = $'\033' ]; then rest=""; IFS= read -rsn2 -t 1 rest < /dev/tty; key="$key$rest"; fi
+        case "$key" in
+            "") break ;;
+            $'\033[A'|$'\033[D'|$'\033OA'|$'\033OD') sel=$(( (sel + n - 1) % n )) ;;
+            $'\033[B'|$'\033[C'|$'\033OB'|$'\033OC'|$'\t') sel=$(( (sel + 1) % n )) ;;
+            [1-9]) if [ "$key" -le "$n" ]; then sel=$((key - 1)); break; fi ;;
+        esac
+        printf '\033[%dA\033[J' $((n + 2)) > /dev/tty
+    done
+    printf '\033[%dA\033[J' $((n + 2)) > /dev/tty
+    i=0; for opt in "$@"; do [ "$i" -eq "$sel" ] && printf '  %s[ok]%s %s %s%s%s\n' "$(c 32)" "$(c 0)" "$q" "$(c 2)" "$opt" "$(c 0)" > /dev/tty; i=$((i + 1)); done
+    printf '\033[?25h' > /dev/tty
+    CHOSEN=$sel
 }
 sh_tv() { "$ADB" -s "$SERIAL" shell "$1" 2>&1 | tr -d '\r'; }
 # Runs a command with a time limit (macOS has no "timeout"): prints its output, then TIMEOUT if it was stopped.
@@ -122,11 +177,97 @@ connect_tv() {
     SERIAL="$target"
     MODEL=$(sh_tv "getprop ro.product.model")
     SDK=$(sh_tv "getprop ro.build.version.sdk")
-    ok "Connected to $MODEL (Android $(sh_tv 'getprop ro.build.version.release'))"
+    tv_info
+    ok "Connected to $TV_NAME (Android $(sh_tv 'getprop ro.build.version.release'))"
     [ "$SDK" -ge 28 ] 2>/dev/null || fail "Veil needs Android 9 or newer."
 }
 
 tv_id() { sh_tv "settings get secure android_id"; }
+
+# ---- Install reports (only sent when the person says yes) ----
+
+# Only letters, digits and a few signs, at most 48 characters: the report server refuses anything else.
+clean_prop() {
+    local t; t=$(printf '%s' "$1" | tr -cd 'A-Za-z0-9 ._()+/-' | sed 's/^ *//; s/ *$//' | cut -c1-48 | sed 's/ *$//')
+    [ -n "$t" ] && printf '%s' "$t" || printf unknown
+}
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+# TV names: the same rules as prettyName in reports/worker.js and Pretty-Name in install.ps1.
+pretty_name() { # brand manufacturer model device
+    local b="" x lb
+    case "$(lower "$4")" in
+        kirkwood) echo "Google TV Streamer 4K"; return ;; sabrina) echo "Chromecast with Google TV (4K)"; return ;;
+        boreal) echo "Chromecast with Google TV (HD)"; return ;; mdarcy) echo "NVIDIA SHIELD TV Pro"; return ;;
+        sif|darcy|foster) echo "NVIDIA SHIELD TV"; return ;;
+    esac
+    for x in "$1" "$2"; do
+        case "$(lower "$x")" in ""|android|alps|generic|unknown|rockchip|amlogic|mediatek|mtk|realtek|allwinner|atv|full) ;; *) b="$x"; break ;; esac
+    done
+    [ -z "$b" ] && { echo "$3"; return; }
+    lb=$(lower "$b")
+    case "$lb" in
+        tcl) b=TCL ;; lg|lge) b=LG ;; nvidia) b=NVIDIA ;; tpv|philips) b=Philips ;; hisense) b=Hisense ;; onn|walmart) b=onn. ;;
+        xiaomi) b=Xiaomi ;; sony) b=Sony ;; sharp) b=Sharp ;; google) b=Google ;; jvc) b=JVC ;; rca) b=RCA ;; jbl) b=JBL ;;
+        mecool) b=MECOOL ;; iffalcon) b=iFFALCON ;; skyworth) b=Skyworth ;; toshiba) b=Toshiba ;; panasonic) b=Panasonic ;;
+        thomson) b=Thomson ;; nokia) b=Nokia ;; motorola) b=Motorola ;; homatics) b=Homatics ;; ugoos) b=Ugoos ;;
+        formuler) b=Formuler ;; dune) b="Dune HD" ;; vu) b=Vu ;; realme) b=realme ;; bouygues) b=Bouygues ;;
+        *) if printf '%s' "$b" | grep -qE '^[a-z]+$|^[A-Z]{4,}$'; then b="$(printf '%s' "${b:0:1}" | tr '[:lower:]' '[:upper:]')$(lower "${b:1}")"; fi ;;
+    esac
+    lb=$(lower "${b%.}")
+    case "$(lower "$3")" in "$lb"*) echo "$3" ;; *) echo "$b $3" ;; esac
+}
+
+tv_info() {
+    BRAND=$(clean_prop "$(sh_tv 'getprop ro.product.brand')"); MANUF=$(clean_prop "$(sh_tv 'getprop ro.product.manufacturer')")
+    MODEL_C=$(clean_prop "$(sh_tv 'getprop ro.product.model')"); DEVICE=$(clean_prop "$(sh_tv 'getprop ro.product.device')")
+    ANDROID=$(sh_tv 'getprop ro.build.version.release' | grep -oE '^[0-9]{1,2}(\.[0-9]{1,2}){0,2}' | head -1); [ -n "$ANDROID" ] || ANDROID=0
+    TV_KEY=$(lower "$BRAND|$MODEL_C|$DEVICE")
+    TV_NAME=$(pretty_name "$BRAND" "$MANUF" "$MODEL_C" "$DEVICE")
+}
+
+# A random number for this TV, made up here and kept on this computer (not taken from the TV).
+report_id() {
+    local f id; f="$DIR/tv-report-$(tv_id).txt"
+    id=$(cat "$f" 2>/dev/null | tr -d '[:space:]')
+    if ! printf '%s' "$id" | grep -qE '^[a-f0-9]{32}$'; then
+        id=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n'); mkdir -p "$DIR"; printf '%s' "$id" > "$f"
+    fi
+    printf '%s' "$id"
+}
+
+# "Works on your TV" (when 3 or more TVs like it installed and started Veil), then the question.
+ask_report() {
+    local line count name
+    line=$(curl -fsS -m 5 "$TV_LIST" 2>/dev/null | awk -F '\t' -v k="$TV_KEY" '$1 == k { print; exit }')
+    echo
+    if [ -n "$line" ]; then
+        name=$(printf '%s' "$line" | cut -f2); count=$(printf '%s' "$line" | cut -f3)
+        printf '  %s[ok]%s %sWorks on your %s%s\n' "$(c 32)" "$(c 0)" "$(c 1)" "$name" "$(c 0)"
+        say "Veil is installed and running on $count TVs like yours."
+        echo
+    fi
+    printf '  %sHelp others with the same TV?%s\n' "$(c 1)" "$(c 0)"
+    say "When it's finished, the installer can send one anonymous report. Only this:"
+    say "  $TV_NAME - Android $ANDROID - the Veil version - $OS_NAME - whether it worked"
+    say "  (or the step where it stopped), and a random number so your TV is counted only once."
+    say "Never sent: your name, accounts, Wi-Fi, apps or what you watch. IP addresses aren't stored."
+    say "Details: trbrnt.github.io/Veil/#install-reports"
+    echo
+    select_one "Send an anonymous install report?" "Yes, send the report" "No, don't send anything"
+    [ "$CHOSEN" = 0 ] && REPORT=yes && REPORT_ID=$(report_id)
+    return 0
+}
+
+send_report() { # result error started home_direct
+    [ "$REPORT" = yes ] || return 1
+    REPORT=""   # once per run
+    local stage="$STAGE" sdk="${SDK:-0}"; [ "$1" = ok ] && stage=done
+    case "$sdk" in ''|*[!0-9]*) sdk=0 ;; esac
+    curl -fsS -m 6 -o /dev/null -X POST -H "Content-Type: application/json" -A "Veil-installer" --data-binary @- "$REPORTS/v1/report" 2>/dev/null <<EOF
+{"v":1,"tv":"$REPORT_ID","brand":"$BRAND","manufacturer":"$MANUF","model":"$MODEL_C","device":"$DEVICE","android":"$ANDROID","sdk":$sdk,"veil":"$VER_SENT","os":"$OS_ID","kind":"$KIND","result":"$1","stage":"$stage","error":"$2","started":$3,"home_direct":$4}
+EOF
+}
 
 # The TV's own launcher (skipping Veil, setup/recovery screens and the fallback), for backups taken while an
 # older Veil is already installed: "original settings" must never point back at Veil.
@@ -187,7 +328,8 @@ import_settings() {
 }
 
 install_veil() {
-    local api json url sha name ver apk out settings=""
+    local api json url sha name ver apk out settings="" home_direct=true started=false i
+    STAGE=download
     if [ -n "${VEIL_APK:-}" ]; then
         [ -f "$VEIL_APK" ] || fail "VEIL_APK points to a file that doesn't exist: $VEIL_APK"
         apk="$VEIL_APK"; ver="(test file ${apk##*/})"
@@ -215,8 +357,11 @@ install_veil() {
     ok "Downloaded Veil $ver (checksum verified)"
     fi
 
+    [ -z "${VEIL_APK:-}" ] && printf '%s' "$ver" | grep -qE '^v?[0-9]{1,2}\.[0-9]{1,3}\.[0-9]{1,3}$' && VER_SENT="$ver"
+    STAGE=backup
     backup_tv
-    sh_tv "pm list packages $PKG" | grep -qx "package:$PKG" && say "Veil is already on this TV."
+    if sh_tv "pm list packages $PKG" | grep -qx "package:$PKG"; then KIND=update; say "Veil is already on this TV."; else KIND=install; fi
+    STAGE=install
     yesno "Install Veil $ver on the TV now?" || fail "Stopped. Nothing was installed."
 
     step "Installing"
@@ -238,6 +383,7 @@ install_veil() {
     ok "Veil $ver is installed"
 
     step "Setting Veil up (each step can be undone with 'Remove Veil')"
+    STAGE=setup
     sh_tv "pm grant $PKG android.permission.WRITE_SECURE_SETTINGS" >/dev/null
     sh_tv "pm grant $PKG android.permission.RECORD_AUDIO" >/dev/null
     sh_tv "appops set $PKG REQUEST_INSTALL_PACKAGES allow" >/dev/null
@@ -256,8 +402,10 @@ install_veil() {
     sh_tv "cmd package set-home-activity --user 0 $PKG/.MainActivity" >/dev/null
     sh_tv "settings put secure screensaver_components $PKG/$PKG.VeilDream" >/dev/null
     ok "Home screen and screensaver"
-    sh_tv "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" | grep -q "$PKG" \
-        || warn "This TV still opens its own home screen first. Veil takes over when you press Home (a short flash is normal)."
+    if ! sh_tv "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME" | grep -q "$PKG"; then
+        home_direct=false
+        warn "This TV still opens its own home screen first. Veil takes over when you press Home (a short flash is normal)."
+    fi
     # Open Veil on its phone setup screen (every install from here; Veil's own updates don't).
     sh_tv "am broadcast -f 0x20 -n $PKG/.SettingsTransfer -a $PKG.OPEN_SETUP" >/dev/null
     sh_tv "am start -a android.intent.action.MAIN -c android.intent.category.HOME" >/dev/null
@@ -266,6 +414,11 @@ install_veil() {
     say "Veil is open on the TV. Scan the code on the screen with your phone to finish setting it up."
     say "Veil updates itself from now on. To remove it later, run this installer again and choose 'Remove Veil'."
     say "You can turn off Wireless/USB debugging on the TV now if you like; Veil doesn't need it."
+    if [ "$REPORT" = yes ]; then
+        # Started = Veil is running on the TV after opening Home.
+        for i in 1 2 3 4 5; do [ -n "$(sh_tv "pidof $PKG")" ] && { started=true; break; }; sleep 1; done
+        send_report ok "" "$started" "$home_direct" && { echo; say "$(c 2)Thanks: the anonymous install report was sent.$(c 0)"; }
+    fi
 }
 
 remove_veil() {
@@ -297,12 +450,11 @@ remove_veil() {
 echo
 printf '  %sveil.%s\n' "$(c 1)" "$(c 0)"
 printf '  %sA calmer, private home screen for Android TV%s\n\n' "$(c 2)" "$(c 0)"
-say "1) Install or update Veil"
-say "2) Remove Veil and restore the TV"
-CHOICE=$(ask "Choose 1 or 2")
-case "$CHOICE" in 1|2) ;; *) fail "Please run it again and type 1 or 2." ;; esac
+case "$(uname -s)" in Darwin) OS_ID=macos; OS_NAME=macOS ;; *) OS_ID=linux; OS_NAME=Linux ;; esac
+select_one "What would you like to do?" "Install or update Veil" "Remove Veil and restore the TV"
+CHOICE=$((CHOSEN + 1))
 get_adb
 connect_tv
-if [ "$CHOICE" = 1 ]; then install_veil; else remove_veil; fi
+if [ "$CHOICE" = 1 ]; then ask_report; install_veil; else remove_veil; fi
 "$ADB" kill-server >/dev/null 2>&1
 echo

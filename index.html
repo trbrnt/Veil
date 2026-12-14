@@ -406,7 +406,7 @@ footer .links a:hover { color: var(--text); }
         </div>
       </div>
       <div class="services reveal">
-        <div><h3>No Veil servers</h3><p>No accounts, analytics or ads. The TV talks to each service directly over HTTPS.</p></div>
+        <div><h3>No Veil servers</h3><p>No accounts, analytics or ads in Veil. The TV talks to each service directly over HTTPS.</p></div>
         <div><h3>TMDB</h3><p>Titles of what you're watching, to get artwork.</p></div>
         <div><h3>Your tracker</h3><p>Watch progress from the one you connect, with your login kept on the TV.</p></div>
         <div><h3>LRCLIB and Open-Meteo</h3><p>The song that's playing, for lyrics. Your chosen city, for weather.</p></div>
@@ -485,6 +485,7 @@ footer .links a:hover { color: var(--text); }
         <details><summary>How does Veil update?</summary><p>It checks GitHub for new releases and shows a dot on the "veil" button when one is out. Choose <i>Update now</i> in the Veil menu: it downloads, checks and installs it, then reopens by itself. No computer needed.</p></details>
         <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
         <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
+        <details id="install-reports"><summary>Does the installer send anything about me?</summary><p>Only if you say yes. After connecting, the installer asks whether to send one anonymous install report, so people with the same TV can see that Veil works on it. That report holds the TV's brand, model and codename, the Android and Veil versions, Windows/macOS/Linux, whether it worked (or the step and short error code where it stopped), and a random number made up on your computer, so the same TV is counted once. Never your name, accounts, Wi-Fi, apps or what you watch, and IP addresses aren't stored. Reports are kept for 400 days. Once 3 TVs of a model have Veil running, the installer tells the next person "Works on your TV". The code that receives the reports is <a href="https://github.com/trbrnt/Veil/tree/main/reports">open source</a> too. Veil itself never sends reports.</p></details>
         <details><summary>Why isn't it on the Play Store?</summary><p>A home screen that blocks ads system-wide and replaces the Google TV launcher needs permissions that are granted over ADB. The installer grants them for you, from your own computer.</p></details>
       </div>
     </div>
@@ -566,6 +567,10 @@ footer .links a:hover { color: var(--text); }
       copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
     }, function () {});
   });
+
+  // A link straight to a FAQ answer opens it.
+  function openHash() { var d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
+  openHash(); window.addEventListener('hashchange', openHash);
 
   // Nav gets a hairline once the page scrolls.
   var nav = document.querySelector('nav');
