@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Veil: private, ad-free launcher for Google TV and Android TV</title>
-<meta name="description" content="Veil is a free, open-source home screen for Google TV and Android TV. Install it with one command. No ads or recommendations: Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens straight in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
+<meta name="description" content="Veil is a free, open-source home screen for Google TV and Android TV. Install it with one command. No ads or recommendations: Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens straight in Nuvio or Stremio, a store of open-source TV apps, system-wide ad blocking, synced lyrics and a music visualizer.">
 <link rel="canonical" href="https://trbrnt.github.io/Veil/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#15171C">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veil">
 <meta property="og:title" content="Veil: private, ad-free launcher for Google TV and Android TV">
-<meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. Installs from your phone, no ads, Continue Watching that opens in Nuvio or Stremio, system-wide ad blocking, synced lyrics and a music visualizer.">
+<meta property="og:description" content="A free, open-source home screen for Google TV and Android TV. Installs from your phone, no ads, Continue Watching that opens in Nuvio or Stremio, a store of open-source TV apps, system-wide ad blocking, synced lyrics and a music visualizer.">
 <meta property="og:url" content="https://trbrnt.github.io/Veil/">
 <meta property="og:image" content="https://trbrnt.github.io/Veil/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -335,6 +335,7 @@ footer .links a:hover { color: var(--text); }
     </a>
     <div class="navlinks">
       <a href="#watching">Features</a>
+      <a href="#store">Store</a>
       <a href="#companion">Companion</a>
       <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
@@ -347,7 +348,7 @@ footer .links a:hover { color: var(--text); }
 <main id="top">
   <header class="hero">
     <div class="wrap">
-      <a class="badge" href="#companion"><b>New</b> Your phone is now a remote for Veil</a>
+      <a class="badge" href="#store"><b>New</b> The Veil Store: open-source TV apps, one press away</a>
       <h1>A calm, private home screen for your <span>TV</span>.</h1>
       <p class="lead">Veil replaces the Google TV home screen with big artwork, what you're watching and your apps. No ads, no "recommended for you", no tracking.</p>
       <div class="btns">
@@ -454,8 +455,29 @@ footer .links a:hover { color: var(--text); }
     </div>
   </section>
 
-  <section class="band" id="companion">
+  <section class="band" id="store">
     <div class="wrap split flip">
+      <div class="copy reveal">
+        <p class="eyebrow">Store</p>
+        <h2>Open-source TV apps, one press away.</h2>
+        <p class="lead">The Store button next to the Veil menu installs apps like TizenTube, SmartTube, Nuvio, Jellyfin, Moonlight and Immich straight from their developers' own GitHub releases, and keeps them up to date. No Downloader app, no typing URLs, no account.</p>
+        <div class="tabsgrid" aria-label="How the Store works">
+          <div><small>Checked twice</small><span>Every release is checked before it's listed, and again on the TV before it installs.</span></div>
+          <div><small>Updates itself</small><span>Apps update quietly in the background, never while you're using them.</span></div>
+          <div><small>Leaves yours alone</small><span>Apps from Google Play keep updating there. Nothing is replaced.</span></div>
+          <div><small>Right for your TV</small><span>32-bit or 64-bit, picked automatically.</span></div>
+        </div>
+        <ul>
+          <li><b>34 apps to start:</b> YouTube without ads, Nuvio and its forks, Jellyfin clients, IPTV, game streaming, your photos, Home Assistant, VPNs and handy tools.</li>
+          <li><b>Signed by their own developers.</b> A release signed with a different key is never offered.</li>
+        </ul>
+      </div>
+      <figure class="tv reveal"><img src="screenshots/13-store.jpg" width="1600" height="900" loading="lazy" alt="The Veil Store on Google TV: open-source apps in sections like Home & photos and Tools, each with its own banner"></figure>
+    </div>
+  </section>
+
+  <section class="band" id="companion">
+    <div class="wrap split">
       <div class="copy reveal">
         <p class="eyebrow">Phone companion</p>
         <h2>Your phone, as a remote for Veil.</h2>
@@ -584,6 +606,7 @@ footer .links a:hover { color: var(--text); }
         <details><summary>Does Veil work with Nuvio and Stremio?</summary><p>Yes. Your player syncs progress to your tracker, and Veil shows it in Continue Watching. Pick Nuvio or Stremio under "Play shows with" in the Veil menu, and pressing an episode opens it there, ready to stream.</p></details>
         <details><summary>Do I need a Trakt account?</summary><p>Only for Continue Watching, and any one of four works: Trakt, Simkl, MDBList or WeTrakr. You sign in with a QR code. Everything else works without an account.</p></details>
         <details><summary>How does Veil update?</summary><p>It checks GitHub for new releases and shows a dot on the "veil" button when one is out. Choose <i>Update now</i> in the Veil menu: it downloads, checks and installs it, then reopens by itself. No computer needed.</p></details>
+        <details><summary>Where do the Store's apps come from, and are they safe?</summary><p>From each app's own GitHub releases, never a copy. Every new release is checked before it shows up in the Store: its checksum, the app's name and the developer's own signing key. The TV checks the download again before Android installs it, so a release signed by someone else is never offered. The list of apps is <a href="https://github.com/trbrnt/Veil/blob/main/store/catalog.json">open on GitHub</a>; missing one? <a href="https://github.com/trbrnt/Veil/issues">Suggest it</a>.</p></details>
         <details><summary>Can I go back to the normal Google TV home screen?</summary><p>Yes. Veil doesn't remove Google's launcher. Run the installer again and choose <i>Remove Veil</i>: it removes Veil and puts back the TV's own home screen, screensaver and settings.</p></details>
         <details><summary>Is it free? Are there ads?</summary><p>Veil is free and open source under GPL-3.0. It has no ads, no analytics and no accounts of its own.</p></details>
         <details id="install-reports"><summary>Does the installer send anything about me?</summary><p>Only if you say yes. After connecting, the installer asks whether to send one anonymous install report, so people with the same TV can see that Veil works on it. That report holds the TV's brand, model and codename, the Android and Veil versions, which installer (the phone app, Windows, macOS or Linux), whether it worked (or the step and short error code where it stopped), and a random number made up on your phone or computer, so the same TV is counted once. Never your name, accounts, Wi-Fi, apps or what you watch, and IP addresses aren't stored. Reports are kept for 400 days. Once 3 TVs of a model have Veil running, the installer tells the next person "Works on your TV". The code that receives the reports is <a href="https://github.com/trbrnt/Veil/tree/main/reports">open source</a> too. Veil itself never sends reports.</p></details>
@@ -626,7 +649,7 @@ footer .links a:hover { color: var(--text); }
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Veil",
-  "description": "A free, open-source, ad-free home screen (launcher) for Google TV and Android TV, with Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens in Nuvio or Stremio.",
+  "description": "A free, open-source, ad-free home screen (launcher) for Google TV and Android TV, with Continue Watching from Trakt, Simkl, MDBList or WeTrakr that opens in Nuvio or Stremio, and a store of open-source TV apps.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Android TV 9+, Google TV",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
