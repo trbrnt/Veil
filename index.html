@@ -233,6 +233,25 @@ section.band + section.band { border-top: 1px solid var(--line); }
 .card .ic svg { width: 22px; height: 22px; }
 .card p { color: var(--muted); font-size: .94rem; }
 
+/* ---- what's new (filled from GitHub releases) ---- */
+.releases { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+.rel { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 22px; align-items: start;
+  border: 1px solid var(--line); background: var(--raise); border-radius: 20px; padding: 24px 26px; }
+.rel:first-child { border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: radial-gradient(ellipse 70% 120% at 0% 0%, var(--glow), transparent 70%), var(--raise); }
+.rel .ver { display: grid; gap: 6px; justify-items: start; }
+.rel .ver b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.rel .ver small { font-size: .84rem; color: var(--muted); font-weight: 600; }
+.rel .tag { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--on-fill); }
+.rel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.rel li { padding-left: 22px; position: relative; color: var(--muted); font-size: .98rem; }
+.rel li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 4px var(--glow); }
+.rel p { color: var(--muted); font-size: .98rem; }
+.more-rel { margin-top: 22px; text-align: center; font-size: .92rem; font-weight: 600; }
+.more-rel a { color: var(--accent); text-decoration: none; }
+.more-rel a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .rel { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; } .rel .ver { grid-auto-flow: column; align-items: center; justify-content: start; gap: 10px; } }
+
 /* ---- themes ---- */
 .themes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
 .swatch {
@@ -489,6 +508,18 @@ footer .links a:hover { color: var(--text); }
     </div>
   </section>
 
+  <section class="band" id="new" hidden>
+    <div class="wrap">
+      <div class="head center reveal">
+        <p class="eyebrow">What's new</p>
+        <h2>It keeps getting better, by itself.</h2>
+        <p class="lead">Veil updates itself from the Veil menu. Here's what the latest versions brought.</p>
+      </div>
+      <div class="releases reveal" id="releases"></div>
+      <p class="more-rel"><a href="https://github.com/trbrnt/Veil/releases">Every release on GitHub →</a></p>
+    </div>
+  </section>
+
   <section class="band" id="themes">
     <div class="wrap">
       <div class="head center reveal" style="margin-bottom:0">
@@ -609,6 +640,61 @@ footer .links a:hover { color: var(--text); }
       copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
     }, function () {});
   });
+
+  // What's new: the latest Veil releases from GitHub (tags like v3.0.6), notes as written for the TV.
+  // Nothing shows if GitHub can't be reached. Cached for an hour in this tab.
+  (function () {
+    var KEY = 'veil-releases', box = document.getElementById('releases'), sec = document.getElementById('new');
+    function code(tag) { var m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : -1; }
+    // The text before the "Install or update" / SHA-256 lines; "- " lines are the changes.
+    function notes(body) {
+      var out = [], lines = (body || '').replace(/\r/g, '').split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var l = lines[i].trim();
+        if (/^(Install or update|SHA-256)/.test(l)) break;
+        if (!l) continue;
+        var item = /^[-*] /.test(l);
+        out.push({ item: item, text: (item ? l.slice(2) : l).replace(/\*\*|`/g, '').trim() });
+      }
+      return out;
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function show(list) {
+      list = list.filter(function (r) { return !r.draft && code(r.tag_name) > 0; })
+        .sort(function (a, b) { return code(b.tag_name) - code(a.tag_name); }).slice(0, 3);
+      if (!list.length) return;
+      list.forEach(function (r, i) {
+        var card = el('article', 'rel'), ver = el('div', 'ver');
+        ver.appendChild(el('b', '', r.tag_name.slice(1)));
+        if (i === 0) ver.appendChild(el('span', 'tag', 'Latest'));
+        var d = new Date(r.published_at);
+        if (!isNaN(d)) ver.appendChild(el('small', '', d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })));
+        card.appendChild(ver);
+        var n = notes(r.body), body = el('div');
+        if (n.some(function (x) { return x.item; })) {
+          var ul = el('ul');
+          n.forEach(function (x) { ul.appendChild(el('li', '', x.text)); });
+          body.appendChild(ul);
+        } else if (n.length) {
+          body.appendChild(el('p', '', n.map(function (x) { return x.text; }).join(' ')));
+        } else return;
+        card.appendChild(body);
+        box.appendChild(card);
+      });
+      if (box.children.length) sec.hidden = false;
+    }
+    try {
+      var c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (c && Date.now() - c.at < 3600e3) return show(c.list);
+    } catch (e) {}
+    fetch('https://api.github.com/repos/trbrnt/Veil/releases?per_page=20', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (list) {
+        var slim = list.map(function (r) { return { tag_name: r.tag_name, draft: r.draft, published_at: r.published_at, body: r.body }; });
+        try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list: slim })); } catch (e) {}
+        show(slim);
+      }, function () {});
+  })();
 
   // A link straight to a FAQ answer opens it.
   function openHash() { var d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
