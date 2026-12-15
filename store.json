@@ -1,0 +1,548 @@
+{
+ "v": 1,
+ "apps": [
+  {
+   "id": "tizentube",
+   "name": "TizenTube",
+   "package": "io.gh.reisxd.tizentube.cobalt",
+   "category": "watch",
+   "summary": "YouTube without ads, with SponsorBlock, on YouTube's own TV app engine (Cobalt).",
+   "repo": "reisxd/TizenTubeCobalt",
+   "cert": "378ea3935af1b95c32f6ce193f4ff7f420cdc2d7160c8c866d28d6a91042ec9a",
+   "version": "2.0.3",
+   "released": "2026-10-16",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tizentube.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/reisxd/TizenTubeCobalt/releases/download/v2.0.3/cobalt-arm.apk",
+     "sha256": "72a3527f520db3a1b414916ad96481244e451c41e272ae33344ae5e79abb37dd",
+     "size": 80570825,
+     "versionCode": 203,
+     "versionName": "2.0.3",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/reisxd/TizenTubeCobalt/releases/download/v2.0.3/cobalt-arm64.apk",
+     "sha256": "4e3df211abb243cb06b06ba3676fe62c3d5b59baa47c1a0050cb180b3493e539",
+     "size": 153048724,
+     "versionCode": 203,
+     "versionName": "2.0.3",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "smarttube",
+   "name": "SmartTube",
+   "package": "org.smarttube.stable",
+   "category": "watch",
+   "summary": "YouTube without ads, with SponsorBlock, no Google sign-in needed.",
+   "repo": "yuliskov/SmartTube",
+   "cert": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
+   "version": "32.97",
+   "released": "2026-12-14",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/smarttube.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_armeabi-v7a.apk",
+     "sha256": "fd5da3b3c83818431bcd994a44ecc3f5a4a8d8605d16ba40ab8fabf5f83d1f9f",
+     "size": 25680390,
+     "versionCode": 2487,
+     "versionName": "32.97",
+     "minSdk": 17
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_arm64-v8a.apk",
+     "sha256": "94162288943f9e19901f1cb2ac52f8d6d4ed8aa0b50da1a0a3a0438e042405b8",
+     "size": 26894064,
+     "versionCode": 2487,
+     "versionName": "32.97",
+     "minSdk": 17
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_x86.apk",
+     "sha256": "c2bba5df736e749d560e809e48ac55cd4ba097ee10e68759e937945786a8b637",
+     "size": 28558781,
+     "versionCode": 2487,
+     "versionName": "32.97",
+     "minSdk": 17
+    }
+   ]
+  },
+  {
+   "id": "nuvio",
+   "name": "Nuvio",
+   "package": "com.nuvio.tv",
+   "category": "watch",
+   "summary": "Films and series from add-ons, synced with Trakt. Works with Veil's Continue Watching.",
+   "repo": "tapframe/NuvioTV",
+   "cert": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
+   "version": "1.1.1",
+   "released": "2026-11-21",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvio.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-armeabi-v7a-release.apk",
+     "sha256": "66692cda6435dbc84ce7ca0f7af645ef2b925aa9ebcc865d13d123a8b11e2222",
+     "size": 53572219,
+     "versionCode": 1081,
+     "versionName": "1.1.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-arm64-v8a-release.apk",
+     "sha256": "0f3418e39457c48216d9e62ca79b7c5a40501891812e6750f65a997fa3149683",
+     "size": 55503081,
+     "versionCode": 1081,
+     "versionName": "1.1.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-x86-release.apk",
+     "sha256": "ac93f3775361aee9375a1f172199979b8f2fda5bbe5b5b04bd694575a86c9b0d",
+     "size": 56281463,
+     "versionCode": 1081,
+     "versionName": "1.1.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-x86_64-release.apk",
+     "sha256": "8a208caa5e6e61516ea67c24c1638cbdb045012ef23b366d65f884d10afdaeb2",
+     "size": 57190996,
+     "versionCode": 1081,
+     "versionName": "1.1.1",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "cloudstream",
+   "name": "CloudStream",
+   "package": "com.lagradost.cloudstream3",
+   "category": "watch",
+   "summary": "Films, series and anime from extensions you add yourself.",
+   "repo": "recloudstream/cloudstream",
+   "cert": "9b4f6c87eeb70b257c7f968e65b15616824bce33e9cc74a07ad3dd26632a1db7",
+   "version": "4.9.1",
+   "released": "2026-11-09",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/cloudstream.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/recloudstream/cloudstream/releases/download/v4.9.1/4.9.1.apk",
+     "sha256": "2b78169337c017e223c6130fea8cbdd14280eac9bd8109670c323c09d15a8f67",
+     "size": 76064972,
+     "versionCode": 68,
+     "versionName": "4.9.1",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "jellyfin",
+   "name": "Jellyfin",
+   "package": "org.jellyfin.androidtv",
+   "category": "watch",
+   "summary": "Watch your own Jellyfin media server.",
+   "repo": "jellyfin/jellyfin-androidtv",
+   "cert": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
+   "version": "0.20.2",
+   "released": "2026-12-07",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/jellyfin.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.2/jellyfin-androidtv-v0.20.2-release.apk",
+     "sha256": "c7e2c84f916a43d8403b117d64cfd289d0fac16fa86233e9aa06acdf90ac9701",
+     "size": 29957352,
+     "versionCode": 200299,
+     "versionName": "0.20.2",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "wholphin",
+   "name": "Wholphin",
+   "package": "com.github.damontecres.wholphin",
+   "category": "watch",
+   "summary": "A newer Jellyfin app with a modern TV design.",
+   "repo": "damontecres/Wholphin",
+   "cert": "e54fda99b452214b3522deb5de14e2dddc06da8de5db1fa7591dce2d80af96a8",
+   "version": "1.1.2",
+   "released": "2026-11-20",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/wholphin.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/damontecres/Wholphin/releases/download/v1.1.2/Wholphin-armeabi-v7a.apk",
+     "sha256": "1f6506d0fc527675ef1b34056c1a074fcad7933ffd8c03bf1a950c01d6f1756d",
+     "size": 42309070,
+     "versionCode": 63,
+     "versionName": "1.1.2-0-gc530f5c5",
+     "minSdk": 23
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/damontecres/Wholphin/releases/download/v1.1.2/Wholphin-arm64-v8a.apk",
+     "sha256": "5c1cec6cae94614fb7e561017bfb73adc8c621390ea31492893bb6307cff7144",
+     "size": 46709701,
+     "versionCode": 63,
+     "versionName": "1.1.2-0-gc530f5c5",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/damontecres/Wholphin/releases/download/v1.1.2/Wholphin-x86_64.apk",
+     "sha256": "60305215500d033ffd55333adc0066a8ab15dc146f2262735cbb6e7e60ce692d",
+     "size": 53836582,
+     "versionCode": 63,
+     "versionName": "1.1.2-0-gc530f5c5",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "nova",
+   "name": "Nova Video Player",
+   "package": "org.courville.nova",
+   "category": "watch",
+   "summary": "Plays your own videos from USB, network shares and media servers.",
+   "repo": "nova-video-player/aos-AVP",
+   "cert": "05af6804bcad9e7e6d22d2ffc39fca1857a4aeb4385097cad91b11e5bac1f615",
+   "version": "6.6.14",
+   "released": "2026-12-13",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nova.webp",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-armeabi-v7a-release.apk",
+     "sha256": "22f7d8f6e4699abb061aca18749bde32c3bb9a059ffefb3c90923cdad1944214",
+     "size": 30684380,
+     "versionCode": 2677713,
+     "versionName": "6.6.14-20261213.1934",
+     "minSdk": 23
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-arm64-v8a-release.apk",
+     "sha256": "7565bf41735c0fadd735aa1d4a9b45d5c7ffcfb089a364b989f570a62927054e",
+     "size": 33695782,
+     "versionCode": 2677713,
+     "versionName": "6.6.14-20261213.1934",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-x86-release.apk",
+     "sha256": "d305801d072a7da1b00efc7d0db3b2f3dd21c4ef4368f7e8369c83f895332785",
+     "size": 33447910,
+     "versionCode": 2677713,
+     "versionName": "6.6.14-20261213.1934",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-x86_64-release.apk",
+     "sha256": "b25caaa9009a06deaf016632a139bee2fa9817416425726f4ee86fdcc7e13276",
+     "size": 34569629,
+     "versionCode": 2677713,
+     "versionName": "6.6.14-20261213.1934",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "justplayer",
+   "name": "Just Player",
+   "package": "com.brouken.player",
+   "category": "watch",
+   "summary": "A simple, fast video player for files and links.",
+   "repo": "moneytoo/Player",
+   "cert": "3cb97dba57d3d0bc190bae5f1f3a841643bcd9399bc31028ce25775d93d0109d",
+   "version": "0.220",
+   "released": "2026-11-12",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/justplayer.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/moneytoo/Player/releases/download/v0.220/Just.Player.v0.220.apk",
+     "sha256": "fbcfa69f7e9887cb17f3e372f16f60be228003167901b2c2ad22c32ead416430",
+     "size": 45141534,
+     "versionCode": 220,
+     "versionName": "0.220",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "mpv",
+   "name": "mpv",
+   "package": "is.xyz.mpv",
+   "category": "watch",
+   "summary": "The mpv video player: plays nearly every format.",
+   "repo": "mpv-android/mpv-android",
+   "cert": "fae7f9d02385cc24d96e88436603e23ea6aec7649ad1250abbb4837daab82fff",
+   "version": "2026-09-17",
+   "released": "2026-09-17",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/mpv.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-armeabi-v7a-release.apk",
+     "sha256": "30c63f5528530f56cdece5d6466c749976f01bdcd8c8e67ae76e70a54b7243aa",
+     "size": 30935742,
+     "versionCode": 1048,
+     "versionName": "2026-09-17-release",
+     "minSdk": 23
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-arm64-v8a-release.apk",
+     "sha256": "0b0e0a534dd6b8d2b117f06952e0600064ad97702e48bff02543e3e32107803d",
+     "size": 34290346,
+     "versionCode": 2048,
+     "versionName": "2026-09-17-release",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-x86-release.apk",
+     "sha256": "9e3f5c01e66d9d30600e02b5b5298944f16a03658114873aff8bf66d8103773b",
+     "size": 36735598,
+     "versionCode": 3048,
+     "versionName": "2026-09-17-release",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-x86_64-release.apk",
+     "sha256": "347cef5d0c2fe76ec95e19685597ad5d208e5309cc0642d51ae656b125ce1d07",
+     "size": 40376972,
+     "versionCode": 4048,
+     "versionName": "2026-09-17-release",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "package": "com.limelight",
+   "category": "play",
+   "summary": "Play games from your PC on the TV, streamed over your home network.",
+   "repo": "moonlight-stream/moonlight-android",
+   "cert": "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
+   "version": "12.2",
+   "released": "2026-09-12",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonlight.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/moonlight-stream/moonlight-android/releases/download/v12.2/app-nonRoot-release.apk",
+     "sha256": "a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0",
+     "size": 11137885,
+     "versionCode": 315,
+     "versionName": "12.2",
+     "minSdk": 21
+    }
+   ]
+  },
+  {
+   "id": "lemuroid",
+   "name": "Lemuroid",
+   "package": "com.swordfish.lemuroid",
+   "category": "play",
+   "summary": "Retro games from classic consoles, played with a game controller.",
+   "repo": "Swordfish90/Lemuroid",
+   "cert": "4fa1cb59ea4d8ca8555315eba215205f667975ba8985bbe736904f21bfebbeaf",
+   "version": "1.17.0",
+   "released": "2026-04-21",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/lemuroid.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/Swordfish90/Lemuroid/releases/download/1.17.0/lemuroid-app-free-dynamic-release.apk",
+     "sha256": "d44cfa0cdc3e43fd91df97f625938366ccef9793b06a80b9e6fad97a6cd88e51",
+     "size": 11985230,
+     "versionCode": 252,
+     "versionName": "1.17.0",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "tvbro",
+   "name": "TV Bro",
+   "package": "com.phlox.tvwebbrowser",
+   "category": "tools",
+   "summary": "A web browser made for the remote, with an ad blocker.",
+   "repo": "truefedex/tv-bro",
+   "cert": "1e5124be7e7fcb7a6462b47a42a8567863c6fccc6fe7708cd278be4f43047c75",
+   "version": "3.2.0",
+   "released": "2026-12-11",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tvbro.webp",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [],
+     "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoExcluded.apk",
+     "sha256": "4e610697825f57b468c5da13a66b9473411d0a39282d2cf4759ca475613de510",
+     "size": 4123317,
+     "versionCode": 88,
+     "versionName": "3.2.0",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "localsend",
+   "name": "LocalSend",
+   "package": "org.localsend.localsend_app",
+   "category": "tools",
+   "summary": "Send files from your phone or computer to the TV, over your home network.",
+   "repo": "localsend/localsend",
+   "cert": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
+   "version": "1.19.1",
+   "released": "2026-12-12",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/localsend.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-android-arm32v7.apk",
+     "sha256": "a58b36731b6a93b33c25519dfc3843b30a6c84ea49c0867f4fbfde759e122354",
+     "size": 39654267,
+     "versionCode": 662,
+     "versionName": "1.19.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-android-arm64v8.apk",
+     "sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
+     "size": 46890169,
+     "versionCode": 663,
+     "versionName": "1.19.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-android-x64.apk",
+     "sha256": "137205a00e0b4fe73886f6e1e4bbb5d5569786020f042568e0df0a541f69631a",
+     "size": 49180014,
+     "versionCode": 661,
+     "versionName": "1.19.1",
+     "minSdk": 24
+    }
+   ]
+  }
+ ]
+}
