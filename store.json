@@ -90,12 +90,79 @@
    ]
   },
   {
+   "id": "newpipe",
+   "name": "NewPipe",
+   "package": "org.schabi.newpipe",
+   "category": "watch",
+   "summary": "YouTube without Google: no account, no ads, background play and downloads.",
+   "repo": "TeamNewPipe/NewPipe",
+   "cert": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab",
+   "version": "0.29.3",
+   "released": "2026-11-10",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/newpipe.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
+     "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
+     "size": 16980865,
+     "versionCode": 1017,
+     "versionName": "0.29.3",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "name": "Flow",
+   "package": "io.github.aedev.flow",
+   "category": "watch",
+   "summary": "A private YouTube client with a TV layout, no account needed.",
+   "repo": "Flow-Tube/Flow",
+   "cert": "4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40",
+   "version": "3.0.5",
+   "released": "2026-11-16",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/flow.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.0.5/flow-foss-armeabi-v7a.apk",
+     "sha256": "30cb0b5854fdfe3c251a207d87116fa9f11c4807d9614b529c7286ef68034dd9",
+     "size": 26798198,
+     "versionCode": 20,
+     "versionName": "3.0.5",
+     "minSdk": 26
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.0.5/flow-foss-arm64-v8a.apk",
+     "sha256": "ceab67dc6f22bc6f0afc2dcf6cf07ecd59ddcdff4bb82ce9511d2a807a2867ff",
+     "size": 27815432,
+     "versionCode": 20,
+     "versionName": "3.0.5",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
    "id": "nuvio",
    "name": "Nuvio",
    "package": "com.nuvio.tv",
    "category": "watch",
    "summary": "Films and series from add-ons, synced with Trakt. Works with Veil's Continue Watching.",
-   "repo": "tapframe/NuvioTV",
+   "repo": "NuvioMedia/NuvioTV",
    "cert": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
    "version": "1.1.1",
    "released": "2026-11-21",
@@ -147,6 +214,82 @@
      "size": 57190996,
      "versionCode": 1081,
      "versionName": "1.1.1",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "nuvioarc",
+   "name": "Nuvio Arc",
+   "package": "com.nuvio.tv.test",
+   "category": "watch",
+   "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
+   "repo": "ysosrs123/NuvioTV-Fork",
+   "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
+   "version": "1.2.0-arc.6.1",
+   "released": "2026-12-14",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.6.1/app-full-armeabi-v7a-release.apk",
+     "sha256": "5620881694adc47430d6a2bd617e598cd018bdf22c54ee9997d81f7c813dbbf0",
+     "size": 108229375,
+     "versionCode": 1695,
+     "versionName": "1.2.0-arc.6.1",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.6.1/app-full-arm64-v8a-release.apk",
+     "sha256": "27f12d2bb816bed16c6b1b8907a46d6adb6c45fa3c4e487d1dcdbcb78e3d6fd4",
+     "size": 111426659,
+     "versionCode": 1695,
+     "versionName": "1.2.0-arc.6.1",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "nuvioke",
+   "name": "Nuvio KE",
+   "package": "com.nuvio.tv.ke",
+   "category": "watch",
+   "summary": "Nuvio with every screen redesigned, tuned for 4K remuxes and lossless audio.",
+   "repo": "Arshad-Kamal/Nuvio-KE",
+   "cert": "78fc25d0386f16a291f7459429dccf1d80ddaf8c38b2bb4ded4340347743c6e8",
+   "version": "1.4.0",
+   "released": "2026-12-14",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioke.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.4.0/NuvioKE-1.4.0-1518-armeabi-v7a.apk",
+     "sha256": "37bfb006df191aa973421f8a1c2f84887079c1fd8f1998069bf80d27300d6535",
+     "size": 70024521,
+     "versionCode": 1518,
+     "versionName": "1.4.0",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.4.0/NuvioKE-1.4.0-1518-arm64-v8a.apk",
+     "sha256": "c14337556d0f749dbfc2ce4974e9f0e80e29285965e6f3d0f271203d69980c7a",
+     "size": 70828313,
+     "versionCode": 1518,
+     "versionName": "1.4.0",
      "minSdk": 24
     }
    ]
@@ -256,6 +399,62 @@
      "versionCode": 63,
      "versionName": "1.1.2-0-gc530f5c5",
      "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "streamyfin",
+   "name": "Streamyfin",
+   "package": "com.fredrikburmester.streamyfin",
+   "category": "watch",
+   "summary": "A modern Jellyfin app with downloads and a clean TV design.",
+   "repo": "streamyfin/streamyfin",
+   "cert": "16d9fd71477fa875c7f16a36cb29dd1b64e1084abe95e3093406c54cc26a3dca",
+   "version": "0.55.2",
+   "released": "2026-10-16",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamyfin.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+     ],
+     "url": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-android-tv-apk.apk",
+     "sha256": "02b30ea3aad4ebcf97a6d1466f522c91648d3eebae017c4f6b5b6bc772036529",
+     "size": 217470115,
+     "versionCode": 159,
+     "versionName": "0.55.2",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "moonfin",
+   "name": "Moonfin",
+   "package": "org.moonfin.androidtv",
+   "category": "watch",
+   "summary": "A Jellyfin app built for the TV, with a polished home screen.",
+   "repo": "Moonfin-Client/Moonfin-Core",
+   "cert": "7d00411fa20a6fb82c0eddffb73daa91a101dbe5ccfb9387b720e836cf71d7a1",
+   "version": "3.1.1",
+   "released": "2026-11-19",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonfin.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+     ],
+     "url": "https://github.com/Moonfin-Client/Moonfin-Core/releases/download/3.1.1/Moonfin_Android_v3.1.1.apk",
+     "sha256": "d09b7176a7274ab75d9b3c9ec909738687f40fd60082270877d4111cccd0d13d",
+     "size": 146303754,
+     "versionCode": 30000165,
+     "versionName": "3.1.1",
+     "minSdk": 24
     }
    ]
   },
@@ -413,6 +612,186 @@
    ]
   },
   {
+   "id": "nextplayer",
+   "name": "Next Player",
+   "package": "dev.anilbeesetti.nextplayer",
+   "category": "watch",
+   "summary": "A modern video player for your files, with subtitles and audio track choice.",
+   "repo": "anilbeesetti/nextplayer",
+   "cert": "d37cabf3676cf58224fb242c8dd209129d05880379295faaa6d0fb607bec131b",
+   "version": "0.21.0",
+   "released": "2026-11-14",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nextplayer.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-armeabi-v7a.apk",
+     "sha256": "25d8134ee4ce4ea395c79a6d5a465487c1cfe73e0753b44c438cba0ba96bc724",
+     "size": 19393157,
+     "versionCode": 78,
+     "versionName": "0.21.0",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-arm64-v8a.apk",
+     "sha256": "8e1d88a9f5e0c25aa10cf9a72b30a8055bc9ddaf5ed7234086fd848e62ce1c37",
+     "size": 20639817,
+     "versionCode": 78,
+     "versionName": "0.21.0",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-x86.apk",
+     "sha256": "aee78dafc57c44d34cad6e2222df39e2d40df69e60c7765e28c2d7e75b07843d",
+     "size": 22144629,
+     "versionCode": 78,
+     "versionName": "0.21.0",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-x86_64.apk",
+     "sha256": "4d0d3dc9c94fd6a7daec1c0fc067716a410a668d9b589c08f65c55e6939a532e",
+     "size": 24791555,
+     "versionCode": 78,
+     "versionName": "0.21.0",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "twitch",
+   "name": "SmartTwitchTV",
+   "package": "com.fgl27.twitch",
+   "category": "watch",
+   "summary": "Twitch made for the remote: live channels, VODs and chat.",
+   "repo": "fgl27/SmartTwitchTV",
+   "cert": "838d9d90b5bcaa89c7376948b0d8da141c2d0cbba3b983b02a0c443dd63744d9",
+   "version": "3.0.379",
+   "released": "2026-03-17",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/twitch.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/fgl27/SmartTwitchTV/releases/download/379/SmartTV_twitch_3_0_379.apk",
+     "sha256": "60c405bbec86501497360767f9e843e7e0fe788e030244d5ec4d63eebf973d99",
+     "size": 4164015,
+     "versionCode": 379,
+     "versionName": "3.0.379",
+     "minSdk": 21
+    }
+   ]
+  },
+  {
+   "id": "m3u",
+   "name": "M3U",
+   "package": "com.m3u.smartphone",
+   "category": "watch",
+   "summary": "A clean, ad-free IPTV player for your own playlists.",
+   "repo": "oxyroid/M3UAndroid",
+   "cert": "49545adef6b5b670f35249e02ead730971f2f8b4b9fedde1f8faf6b499edd747",
+   "version": "1.15.0",
+   "released": "2025-03-29",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/m3u.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_armeabi-v7a.apk",
+     "sha256": "8ff0e7f093c1279ca578dd20159cf82cbf11325abe884031ee15907a0967f2af",
+     "size": 15054286,
+     "versionCode": 144,
+     "versionName": "1.15.0",
+     "minSdk": 26
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_arm64-v8a.apk",
+     "sha256": "5a3fe9104447bb8241c540705ee3a5be5ae01e6610201ceb9fe9360848421883",
+     "size": 15500800,
+     "versionCode": 144,
+     "versionName": "1.15.0",
+     "minSdk": 26
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_x86.apk",
+     "sha256": "b3d6de445e36e533035516f20587f4d1d55ee088d73a8df235f0a2abc6c49c97",
+     "size": 16456426,
+     "versionCode": 144,
+     "versionName": "1.15.0",
+     "minSdk": 26
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_x86_64.apk",
+     "sha256": "4e1c13478bbedca3b0935c854346ae4be8c0b9b522a833f7f37176c235936615",
+     "size": 16469883,
+     "versionCode": 144,
+     "versionName": "1.15.0",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "streamvault",
+   "name": "StreamVault",
+   "package": "com.streamvault.app",
+   "category": "watch",
+   "summary": "An IPTV player made for the TV: Xtream and M3U playlists with a programme guide.",
+   "repo": "Davidona/StreamVault-IPTV",
+   "cert": "c248b65f3ef3ac2b61c6b21e6129fb1396924a015b6bef21566aced827bf4f4d",
+   "version": "1.2.8",
+   "released": "2026-12-02",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamvault.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/Davidona/StreamVault-IPTV/releases/download/v1.2.8/StreamVault-1.2.8.apk",
+     "sha256": "4de34f143549c8013c403659dc059fe8ce7849d299f3571436b9da4eaae9fb08",
+     "size": 60295949,
+     "versionCode": 30,
+     "versionName": "1.2.8",
+     "minSdk": 25
+    }
+   ]
+  },
+  {
    "id": "moonlight",
    "name": "Moonlight",
    "package": "com.limelight",
@@ -437,6 +816,35 @@
      "size": 11137885,
      "versionCode": 315,
      "versionName": "12.2",
+     "minSdk": 21
+    }
+   ]
+  },
+  {
+   "id": "artemis",
+   "name": "Artemis",
+   "package": "com.limelight.noir",
+   "category": "play",
+   "summary": "Moonlight with extras for Apollo and Sunshine: stream games from your PC.",
+   "repo": "ClassicOldSong/moonlight-android",
+   "cert": "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6",
+   "version": "20.2.6",
+   "released": "2025-08-08",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/artemis.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/ClassicOldSong/moonlight-android/releases/download/v20.2.6/artemis-nonRoot_game-release.apk",
+     "sha256": "6735b5fdd790410ea726754235f49757fa594ef01da1e5acadf72690c9423f6c",
+     "size": 12082799,
+     "versionCode": 57,
+     "versionName": "20.2.6",
      "minSdk": 21
     }
    ]
@@ -467,6 +875,114 @@
      "versionCode": 252,
      "versionName": "1.17.0",
      "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "immich",
+   "name": "Immich",
+   "package": "nl.giejay.android.tv.immich",
+   "category": "home",
+   "summary": "Photos and videos from your own Immich server, with a slideshow screensaver.",
+   "repo": "giejay/Immich-Android-TV",
+   "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
+   "version": "8.0.0",
+   "released": "2026-12-10",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.0.0/ImmichTV-8.0.0.apk",
+     "sha256": "c0b7ce30942c23f0309e4777567e500a5b14558b5b4ba12bdec94b3c02f6f9d1",
+     "size": 52658524,
+     "versionCode": 154,
+     "versionName": "8.0.0",
+     "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "homeassistant",
+   "name": "Home Assistant",
+   "package": "io.homeassistant.companion.android",
+   "category": "home",
+   "summary": "Your Home Assistant dashboards on the TV.",
+   "repo": "home-assistant/android",
+   "cert": "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a",
+   "version": "2026.11.1",
+   "released": "2026-11-02",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/homeassistant.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/home-assistant/android/releases/download/2026.11.1/app-full-release.apk",
+     "sha256": "9c11abaf9e1b832894c49d806f66769ed76f99bac26cd1da029e2a9df227e41f",
+     "size": 43986826,
+     "versionCode": 25506,
+     "versionName": "2026.11.1-full",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "aves",
+   "name": "Aves",
+   "package": "deckers.thibault.aves.libre",
+   "category": "home",
+   "summary": "A photo and video gallery with a TV mode, for pictures on a USB drive or the TV.",
+   "repo": "deckerst/aves",
+   "cert": "f4794727e45416d87c487138292b709f11d1cd7dab5584d8c6857d92e066604b",
+   "version": "1.15.14",
+   "released": "2026-12-05",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/aves.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/deckerst/aves/releases/download/v1.15.14/app-libre-armeabi-v7a-release.apk",
+     "sha256": "2f658412f33931916d63ddd4be2955b0685a4cd11bda6786b6b5d17faf21ba5c",
+     "size": 72040155,
+     "versionCode": 18801,
+     "versionName": "1.15.14",
+     "minSdk": 24
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/deckerst/aves/releases/download/v1.15.14/app-libre-arm64-v8a-release.apk",
+     "sha256": "b4cefaf4050fde9c40e09afef83c492bf7b55c8a122f187ec8ba9f581d395fa7",
+     "size": 81040197,
+     "versionCode": 18802,
+     "versionName": "1.15.14",
+     "minSdk": 24
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/deckerst/aves/releases/download/v1.15.14/app-libre-x86_64-release.apk",
+     "sha256": "2aa0790cc0e7657462e79098cf95dd0d64a52c4b886497cc03b64e82c2b3136b",
+     "size": 88629422,
+     "versionCode": 18804,
+     "versionName": "1.15.14",
+     "minSdk": 24
     }
    ]
   },
@@ -541,6 +1057,240 @@
      "versionCode": 661,
      "versionName": "1.19.1",
      "minSdk": 24
+    }
+   ]
+  },
+  {
+   "id": "syncthing",
+   "name": "Syncthing",
+   "package": "com.github.catfriend1.syncthingfork",
+   "category": "tools",
+   "summary": "Keep folders in sync between your computer and the TV, without a cloud.",
+   "repo": "researchxxl/syncthing-android",
+   "cert": "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa",
+   "version": "2.2.0.2",
+   "released": "2026-12-15",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/syncthing.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2_armeabi-v7a.apk",
+     "sha256": "2fdcc6e05ac918c3acb635eab7de09b01977b56d226e4cc3557e545311556336",
+     "size": 19867893,
+     "versionCode": 2020002,
+     "versionName": "2.2.0.2",
+     "minSdk": 23
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2_arm64-v8a.apk",
+     "sha256": "8eebab610dfd6c3428aa7f1e8996c47e49c2006a8dd5782d6d3b9987ca0605b1",
+     "size": 19319025,
+     "versionCode": 2020002,
+     "versionName": "2.2.0.2",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2_x86.apk",
+     "sha256": "8fb397b04641ebbae54b95d0e3d01ac13675ec6a1d7f4a58bcc3e838f742b17c",
+     "size": 20805861,
+     "versionCode": 2020002,
+     "versionName": "2.2.0.2",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2_x86_64.apk",
+     "sha256": "5ee9ade8aff01e666a8629996804c428b647503792e670457929f16a8256fb6c",
+     "size": 20297963,
+     "versionCode": 2020002,
+     "versionName": "2.2.0.2",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "leankeyboard",
+   "name": "LeanKeyboard",
+   "package": "org.liskovsoft.androidtv.rukeyboard",
+   "category": "tools",
+   "summary": "A faster on-screen keyboard for the remote, from SmartTube's developer.",
+   "repo": "yuliskov/LeanKeyboard",
+   "cert": "955ef7b51f8fb9e4036678471a9edea0bbb3bb9b02753f796d9d6bf19dc2002d",
+   "version": "6.1.31",
+   "released": "2025-04-22",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/leankeyboard.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [],
+     "url": "https://github.com/yuliskov/LeanKeyboard/releases/download/6.1.31/LeanKeyboard_v6.1.31_playstore_r.apk",
+     "sha256": "5a90529fcae55c664128fb36e752f90e84d158266eced85084594c1d336a1468",
+     "size": 2753808,
+     "versionCode": 201,
+     "versionName": "6.1.31",
+     "minSdk": 14
+    }
+   ]
+  },
+  {
+   "id": "materialfiles",
+   "name": "Material Files",
+   "package": "me.zhanghai.android.files",
+   "category": "tools",
+   "summary": "A clean file manager: USB drives, network shares and the TV's own storage.",
+   "repo": "zhanghai/MaterialFiles",
+   "cert": "873b9b60c77cf7f3cd5fae66d0fe112c4a86973e118ee8a29c346c4c673c97f0",
+   "version": "1.7.5",
+   "released": "2026-09-20",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/materialfiles.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk",
+     "sha256": "f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40",
+     "size": 13747821,
+     "versionCode": 40,
+     "versionName": "1.7.5",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "sdmaid",
+   "name": "SD Maid SE",
+   "package": "eu.darken.sdmse",
+   "category": "tools",
+   "summary": "Frees up storage: finds leftovers, caches and big files you don't need.",
+   "repo": "d4rken-org/sdmaid-se",
+   "cert": "f490032be5383f55900495fa7fc207ece2e786a5c2c6cc52027b99548a9ce938",
+   "version": "2.3.0-rc0",
+   "released": "2026-12-11",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/sdmaid.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/d4rken-org/sdmaid-se/releases/download/v2.3.0-rc0/eu.darken.sdmse-v2.3.0-rc0-20300000-FOSS-RELEASE.apk",
+     "sha256": "547dc9a0d4c03c83a7d2e62eaa8e537338858c9e76cbf69715b3ad811ddaaf39",
+     "size": 18359855,
+     "versionCode": 20300000,
+     "versionName": "2.3.0-rc0",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "keymapper",
+   "name": "Key Mapper",
+   "package": "io.github.sds100.keymapper",
+   "category": "tools",
+   "summary": "Give the remote's buttons new jobs, like opening an app with a long press.",
+   "repo": "keymapperorg/KeyMapper",
+   "cert": "2f41a816b8d60aa1d7cd4976b4452b0335e583d4f4ab14071f303177850ce460",
+   "version": "4.7.2",
+   "released": "2026-11-25",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/keymapper.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/keymapperorg/KeyMapper/releases/download/v4.7.2/keymapper-4.7.2-foss.apk",
+     "sha256": "916575a9b2a196e539a1505eddeee772e946a9ea251fb8d5c5c29e0c9d7c3e2b",
+     "size": 15073006,
+     "versionCode": 298,
+     "versionName": "4.7.2-foss",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "protonvpn",
+   "name": "Proton VPN",
+   "package": "ch.protonvpn.android",
+   "category": "tools",
+   "summary": "A VPN from Proton with a free plan and a TV layout.",
+   "repo": "ProtonVPN/android-app",
+   "cert": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
+   "version": "5.22.38.0",
+   "released": "2026-12-15",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/protonvpn.webp",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi",
+      "armeabi-v7a",
+      "mips",
+      "mips64",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/ProtonVPN/android-app/releases/download/5.22.38.0/ProtonVPN-5.22.38.0.605223800.-production-vanilla-direct-release.apk",
+     "sha256": "b3ba263f29afb22623b2e169a5d8b9e3b5a6d24ca7da69c58ef1a13ad361bc75",
+     "size": 60059559,
+     "versionCode": 605223800,
+     "versionName": "5.22.38.0",
+     "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "tailscale",
+   "name": "Tailscale",
+   "package": "com.tailscale.ipn",
+   "category": "tools",
+   "summary": "Reach your home network and servers from anywhere, privately.",
+   "repo": "tailscale/tailscale-android",
+   "cert": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
+   "version": "1.106.5",
+   "released": "2026-12-14",
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tailscale.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+     ],
+     "url": "https://github.com/tailscale/tailscale-android/releases/download/1.106.5-t051131ddb-ga2299de8f/tailscale-android-universal-1.106.5.apk",
+     "sha256": "ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe",
+     "size": 107952721,
+     "versionCode": 299504230,
+     "versionName": "1.106.5-t051131ddb-ga2299de8f",
+     "minSdk": 26
     }
    ]
   }
