@@ -11,6 +11,7 @@
    "cert": "378ea3935af1b95c32f6ce193f4ff7f420cdc2d7160c8c866d28d6a91042ec9a",
    "version": "2.0.3",
    "released": "2026-10-16",
+   "stars": 3800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tizentube.png",
    "files": [
     {
@@ -49,6 +50,7 @@
    "cert": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
    "version": "32.97",
    "released": "2026-12-14",
+   "stars": 37000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/smarttube.png",
    "files": [
     {
@@ -99,6 +101,7 @@
    "cert": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab",
    "version": "0.29.3",
    "released": "2026-11-10",
+   "stars": 41000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/newpipe.png",
    "files": [
     {
@@ -128,6 +131,7 @@
    "cert": "4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40",
    "version": "3.0.5",
    "released": "2026-11-16",
+   "stars": 4200,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/flow.png",
    "files": [
     {
@@ -166,6 +170,7 @@
    "cert": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
    "version": "1.1.1",
    "released": "2026-11-21",
+   "stars": 3900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvio.png",
    "files": [
     {
@@ -228,6 +233,7 @@
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
    "version": "1.2.0-arc.6.1",
    "released": "2026-12-14",
+   "stars": 490,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
     {
@@ -266,6 +272,7 @@
    "cert": "78fc25d0386f16a291f7459429dccf1d80ddaf8c38b2bb4ded4340347743c6e8",
    "version": "1.4.0",
    "released": "2026-12-14",
+   "stars": 110,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioke.png",
    "files": [
     {
@@ -304,6 +311,7 @@
    "cert": "9b4f6c87eeb70b257c7f968e65b15616824bce33e9cc74a07ad3dd26632a1db7",
    "version": "4.9.1",
    "released": "2026-11-09",
+   "stars": 12000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/cloudstream.png",
    "files": [
     {
@@ -333,6 +341,7 @@
    "cert": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
    "version": "0.20.2",
    "released": "2026-12-07",
+   "stars": 4800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/jellyfin.png",
    "files": [
     {
@@ -362,6 +371,7 @@
    "cert": "e54fda99b452214b3522deb5de14e2dddc06da8de5db1fa7591dce2d80af96a8",
    "version": "1.1.2",
    "released": "2026-11-20",
+   "stars": 3500,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/wholphin.png",
    "files": [
     {
@@ -412,6 +422,7 @@
    "cert": "16d9fd71477fa875c7f16a36cb29dd1b64e1084abe95e3093406c54cc26a3dca",
    "version": "0.55.2",
    "released": "2026-10-16",
+   "stars": 5400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamyfin.png",
    "files": [
     {
@@ -440,6 +451,7 @@
    "cert": "7d00411fa20a6fb82c0eddffb73daa91a101dbe5ccfb9387b720e836cf71d7a1",
    "version": "3.1.1",
    "released": "2026-11-19",
+   "stars": 1400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonfin.png",
    "files": [
     {
@@ -468,6 +480,7 @@
    "cert": "05af6804bcad9e7e6d22d2ffc39fca1857a4aeb4385097cad91b11e5bac1f615",
    "version": "6.6.14",
    "released": "2026-12-13",
+   "stars": 4900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nova.webp",
    "files": [
     {
@@ -530,6 +543,7 @@
    "cert": "3cb97dba57d3d0bc190bae5f1f3a841643bcd9399bc31028ce25775d93d0109d",
    "version": "0.220",
    "released": "2026-11-12",
+   "stars": 2900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/justplayer.png",
    "files": [
     {
@@ -559,6 +573,7 @@
    "cert": "fae7f9d02385cc24d96e88436603e23ea6aec7649ad1250abbb4837daab82fff",
    "version": "2026-09-17",
    "released": "2026-09-17",
+   "stars": 3800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/mpv.png",
    "files": [
     {
@@ -621,6 +636,7 @@
    "cert": "d37cabf3676cf58224fb242c8dd209129d05880379295faaa6d0fb607bec131b",
    "version": "0.21.0",
    "released": "2026-11-14",
+   "stars": 4900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nextplayer.png",
    "files": [
     {
@@ -683,6 +699,7 @@
    "cert": "838d9d90b5bcaa89c7376948b0d8da141c2d0cbba3b983b02a0c443dd63744d9",
    "version": "3.0.379",
    "released": "2026-03-17",
+   "stars": 710,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/twitch.png",
    "files": [
     {
@@ -712,6 +729,7 @@
    "cert": "49545adef6b5b670f35249e02ead730971f2f8b4b9fedde1f8faf6b499edd747",
    "version": "1.15.0",
    "released": "2025-03-29",
+   "stars": 1300,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/m3u.png",
    "files": [
     {
@@ -774,6 +792,7 @@
    "cert": "c248b65f3ef3ac2b61c6b21e6129fb1396924a015b6bef21566aced827bf4f4d",
    "version": "1.2.8",
    "released": "2026-12-02",
+   "stars": 1200,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamvault.png",
    "files": [
     {
@@ -801,6 +820,7 @@
    "cert": "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
    "version": "12.2",
    "released": "2026-09-12",
+   "stars": 7800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonlight.png",
    "files": [
     {
@@ -830,6 +850,7 @@
    "cert": "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6",
    "version": "20.2.6",
    "released": "2025-08-08",
+   "stars": 4400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/artemis.png",
    "files": [
     {
@@ -859,6 +880,7 @@
    "cert": "4fa1cb59ea4d8ca8555315eba215205f667975ba8985bbe736904f21bfebbeaf",
    "version": "1.17.0",
    "released": "2026-04-21",
+   "stars": 4600,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/lemuroid.png",
    "files": [
     {
@@ -888,6 +910,7 @@
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
    "version": "8.0.0",
    "released": "2026-12-10",
+   "stars": 950,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
     {
@@ -917,6 +940,7 @@
    "cert": "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a",
    "version": "2026.11.1",
    "released": "2026-11-02",
+   "stars": 4100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/homeassistant.png",
    "files": [
     {
@@ -946,6 +970,7 @@
    "cert": "f4794727e45416d87c487138292b709f11d1cd7dab5584d8c6857d92e066604b",
    "version": "1.15.14",
    "released": "2026-12-05",
+   "stars": 5700,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/aves.png",
    "files": [
     {
@@ -996,6 +1021,7 @@
    "cert": "1e5124be7e7fcb7a6462b47a42a8567863c6fccc6fe7708cd278be4f43047c75",
    "version": "3.2.0",
    "released": "2026-12-11",
+   "stars": 2000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tvbro.webp",
    "files": [
     {
@@ -1020,6 +1046,7 @@
    "cert": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
    "version": "1.19.1",
    "released": "2026-12-12",
+   "stars": 100000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/localsend.png",
    "files": [
     {
@@ -1070,6 +1097,7 @@
    "cert": "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa",
    "version": "2.2.0.2",
    "released": "2026-12-15",
+   "stars": 3600,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/syncthing.png",
    "files": [
     {
@@ -1132,6 +1160,7 @@
    "cert": "955ef7b51f8fb9e4036678471a9edea0bbb3bb9b02753f796d9d6bf19dc2002d",
    "version": "6.1.31",
    "released": "2025-04-22",
+   "stars": 420,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/leankeyboard.png",
    "files": [
     {
@@ -1156,6 +1185,7 @@
    "cert": "873b9b60c77cf7f3cd5fae66d0fe112c4a86973e118ee8a29c346c4c673c97f0",
    "version": "1.7.5",
    "released": "2026-09-20",
+   "stars": 9800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/materialfiles.png",
    "files": [
     {
@@ -1185,6 +1215,7 @@
    "cert": "f490032be5383f55900495fa7fc207ece2e786a5c2c6cc52027b99548a9ce938",
    "version": "2.3.0-rc0",
    "released": "2026-12-11",
+   "stars": 8600,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/sdmaid.png",
    "files": [
     {
@@ -1214,6 +1245,7 @@
    "cert": "2f41a816b8d60aa1d7cd4976b4452b0335e583d4f4ab14071f303177850ce460",
    "version": "4.7.2",
    "released": "2026-11-25",
+   "stars": 2900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/keymapper.png",
    "files": [
     {
@@ -1243,6 +1275,7 @@
    "cert": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
    "version": "5.22.38.0",
    "released": "2026-12-15",
+   "stars": 4400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/protonvpn.webp",
    "files": [
     {
@@ -1275,6 +1308,7 @@
    "cert": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
    "version": "1.106.5",
    "released": "2026-12-14",
+   "stars": 3100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tailscale.png",
    "files": [
     {
@@ -1291,6 +1325,119 @@
      "versionCode": 299504230,
      "versionName": "1.106.5-t051131ddb-ga2299de8f",
      "minSdk": 26
+    }
+   ]
+  },
+  {
+   "id": "kreate",
+   "name": "Kreate",
+   "package": "me.knighthat.kreate",
+   "category": "listen",
+   "summary": "YouTube Music without ads, with synced lyrics and a TV layout.",
+   "repo": "knighthat/Kreate",
+   "cert": "1bd03a8de5df4dbd7faddb81b9f2aaf55681a584a93d6fb47e9a5ccc736ef7ac",
+   "version": "2.3.0",
+   "released": "2026-12-15",
+   "stars": 1200,
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/kreate.png",
+   "files": [
+    {
+     "abi": "armeabi-v7a",
+     "abis": [
+      "armeabi-v7a"
+     ],
+     "url": "https://github.com/knighthat/Kreate/releases/download/v2.3.0/Kreate-armeabi-v7a.apk",
+     "sha256": "2bee976cc8d92fb3fe1b2d60aa87673856f69d7422913437d6bbcd87813784de",
+     "size": 14546857,
+     "versionCode": 1441,
+     "versionName": "2.3.0",
+     "minSdk": 23
+    },
+    {
+     "abi": "arm64-v8a",
+     "abis": [
+      "arm64-v8a"
+     ],
+     "url": "https://github.com/knighthat/Kreate/releases/download/v2.3.0/Kreate-arm64-v8a.apk",
+     "sha256": "77a3d93f9a41b1aac771e5d1995257eee0cd4a81affdddfa3d0415f4ac244265",
+     "size": 14604283,
+     "versionCode": 1442,
+     "versionName": "2.3.0",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86",
+     "abis": [
+      "x86"
+     ],
+     "url": "https://github.com/knighthat/Kreate/releases/download/v2.3.0/Kreate-x86.apk",
+     "sha256": "5b8420a822fff94a8cac813d9ad6bc60c500d143f3cbd472c121360edfa1b9be",
+     "size": 14453393,
+     "versionCode": 1443,
+     "versionName": "2.3.0",
+     "minSdk": 23
+    },
+    {
+     "abi": "x86_64",
+     "abis": [
+      "x86_64"
+     ],
+     "url": "https://github.com/knighthat/Kreate/releases/download/v2.3.0/Kreate-x86_64.apk",
+     "sha256": "13614d85069f76a6b6d7f87136b594561ac43e743999557a50822806d3617597",
+     "size": 14514333,
+     "versionCode": 1444,
+     "versionName": "2.3.0",
+     "minSdk": 23
+    }
+   ]
+  },
+  {
+   "id": "radiodroid",
+   "name": "RadioDroid",
+   "package": "net.programmierecke.radiodroid2",
+   "category": "listen",
+   "summary": "Thousands of internet radio stations from around the world, no account needed.",
+   "repo": "segler-alex/RadioDroid",
+   "cert": "05750e085d8324b7a466d007408b0ed36cb6528a3cbe627d9bbced02a995a1d1",
+   "version": "0.86",
+   "released": "2023-09-28",
+   "stars": 1100,
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/radiodroid.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [],
+     "url": "https://github.com/segler-alex/RadioDroid/releases/download/0.86/RadioDroid-free-release-0.86-bafa5f3.apk",
+     "sha256": "7e1cbeaca09fcc1500a9aeaa29ee5f5fc09a9ef2af208abb384378e69903050e",
+     "size": 10399084,
+     "versionCode": 96,
+     "versionName": "0.86",
+     "minSdk": 16
+    }
+   ]
+  },
+  {
+   "id": "mousetoggle",
+   "name": "Mouse Toggle",
+   "package": "io.github.virresh.matvt",
+   "category": "tools",
+   "summary": "An on-screen mouse pointer for the remote, for apps that were made for phones.",
+   "repo": "virresh/matvt",
+   "cert": "3c89a9e9c6b9ae61b16a5710e54ae3521e4df8fc9a0251cb79356ddf52461c6c",
+   "version": "1.0.6",
+   "released": "2021-10-10",
+   "stars": 400,
+   "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/mousetoggle.png",
+   "files": [
+    {
+     "abi": "universal",
+     "abis": [],
+     "url": "https://github.com/virresh/matvt/releases/download/v1.0.6/matvt-app-release-v1.0.6.apk",
+     "sha256": "97bbd5fca20206c27721f0bcf97e93bcbf1e0d2556d2418ff93e1bdfaba56c15",
+     "size": 2175957,
+     "versionCode": 106,
+     "versionName": "1.0.6",
+     "minSdk": 24
     }
    ]
   }
