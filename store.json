@@ -478,8 +478,8 @@
    "summary": "Plays your own videos from USB, network shares and media servers.",
    "repo": "nova-video-player/aos-AVP",
    "cert": "05af6804bcad9e7e6d22d2ffc39fca1857a4aeb4385097cad91b11e5bac1f615",
-   "version": "6.6.14",
-   "released": "2026-12-13",
+   "version": "6.6.15",
+   "released": "2026-12-16",
    "stars": 4900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nova.webp",
    "files": [
@@ -488,11 +488,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-armeabi-v7a-release.apk",
-     "sha256": "22f7d8f6e4699abb061aca18749bde32c3bb9a059ffefb3c90923cdad1944214",
-     "size": 30684380,
-     "versionCode": 2677713,
-     "versionName": "6.6.14-20261213.1934",
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.15/org.courville.nova-2677959-6.6.15-20261216.1554-armeabi-v7a-release.apk",
+     "sha256": "dd32cd99b57d645a7d9de028186b365759cc75f290ba24a23c42f1bacd297115",
+     "size": 30685572,
+     "versionCode": 2677959,
+     "versionName": "6.6.15-20261216.1554",
      "minSdk": 23
     },
     {
@@ -500,11 +500,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-arm64-v8a-release.apk",
-     "sha256": "7565bf41735c0fadd735aa1d4a9b45d5c7ffcfb089a364b989f570a62927054e",
-     "size": 33695782,
-     "versionCode": 2677713,
-     "versionName": "6.6.14-20261213.1934",
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.15/org.courville.nova-2677959-6.6.15-20261216.1554-arm64-v8a-release.apk",
+     "sha256": "76408b7447c0835b61f24da78ec0d242cffe28f84b062768ef286b767c2d39ab",
+     "size": 33696965,
+     "versionCode": 2677959,
+     "versionName": "6.6.15-20261216.1554",
      "minSdk": 23
     },
     {
@@ -512,11 +512,11 @@
      "abis": [
       "x86"
      ],
-     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-x86-release.apk",
-     "sha256": "d305801d072a7da1b00efc7d0db3b2f3dd21c4ef4368f7e8369c83f895332785",
-     "size": 33447910,
-     "versionCode": 2677713,
-     "versionName": "6.6.14-20261213.1934",
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.15/org.courville.nova-2677959-6.6.15-20261216.1554-x86-release.apk",
+     "sha256": "064dea5f04421caafdc5869baa64e14ea83dd25bed68d4d711798a6f47ef0f61",
+     "size": 33449086,
+     "versionCode": 2677959,
+     "versionName": "6.6.15-20261216.1554",
      "minSdk": 23
     },
     {
@@ -524,11 +524,11 @@
      "abis": [
       "x86_64"
      ],
-     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.14/org.courville.nova-2677713-6.6.14-20261213.1934-x86_64-release.apk",
-     "sha256": "b25caaa9009a06deaf016632a139bee2fa9817416425726f4ee86fdcc7e13276",
-     "size": 34569629,
-     "versionCode": 2677713,
-     "versionName": "6.6.14-20261213.1934",
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.15/org.courville.nova-2677959-6.6.15-20261216.1554-x86_64-release.apk",
+     "sha256": "1f863433b48cd7df1f81614055bca41405f3a70c079bdfd15eb338683cc483a3",
+     "size": 34570823,
+     "versionCode": 2677959,
+     "versionName": "6.6.15-20261216.1554",
      "minSdk": 23
     }
    ]
@@ -1215,7 +1215,7 @@
    "cert": "f490032be5383f55900495fa7fc207ece2e786a5c2c6cc52027b99548a9ce938",
    "version": "2.3.0-rc0",
    "released": "2026-12-11",
-   "stars": 8600,
+   "stars": 8700,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/sdmaid.png",
    "files": [
     {
