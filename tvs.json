@@ -21,9 +21,17 @@
   {
    "key": "google|chromecast|sabrina",
    "name": "Chromecast with Google TV (4K)",
-   "tvs": 3,
+   "tvs": 4,
    "android": [
     "14"
+   ]
+  },
+  {
+   "key": "xiaomi|mibox4|oneday",
+   "name": "Xiaomi MIBOX4",
+   "tvs": 3,
+   "android": [
+    "9"
    ]
   }
  ]
