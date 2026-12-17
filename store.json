@@ -449,8 +449,8 @@
    "summary": "A Jellyfin app built for the TV, with a polished home screen.",
    "repo": "Moonfin-Client/Moonfin-Core",
    "cert": "7d00411fa20a6fb82c0eddffb73daa91a101dbe5ccfb9387b720e836cf71d7a1",
-   "version": "3.1.1",
-   "released": "2026-11-19",
+   "version": "3.2.0",
+   "released": "2026-12-17",
    "stars": 1400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonfin.png",
    "files": [
@@ -461,11 +461,11 @@
       "armeabi-v7a",
       "x86_64"
      ],
-     "url": "https://github.com/Moonfin-Client/Moonfin-Core/releases/download/3.1.1/Moonfin_Android_v3.1.1.apk",
-     "sha256": "d09b7176a7274ab75d9b3c9ec909738687f40fd60082270877d4111cccd0d13d",
-     "size": 146303754,
-     "versionCode": 30000165,
-     "versionName": "3.1.1",
+     "url": "https://github.com/Moonfin-Client/Moonfin-Core/releases/download/3.2.0/Moonfin_Android_v3.2.0.apk",
+     "sha256": "730771b220c001350377b8593592c498ef2cdca9a1a2b61777df18e561ee1773",
+     "size": 155920428,
+     "versionCode": 30000170,
+     "versionName": "3.2.0",
      "minSdk": 24
     }
    ]
@@ -634,8 +634,8 @@
    "summary": "A modern video player for your files, with subtitles and audio track choice.",
    "repo": "anilbeesetti/nextplayer",
    "cert": "d37cabf3676cf58224fb242c8dd209129d05880379295faaa6d0fb607bec131b",
-   "version": "0.21.0",
-   "released": "2026-11-14",
+   "version": "0.22.0",
+   "released": "2026-12-17",
    "stars": 4900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nextplayer.png",
    "files": [
@@ -644,11 +644,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-armeabi-v7a.apk",
-     "sha256": "25d8134ee4ce4ea395c79a6d5a465487c1cfe73e0753b44c438cba0ba96bc724",
-     "size": 19393157,
-     "versionCode": 78,
-     "versionName": "0.21.0",
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.22.0/nextplayer-v0.22.0-armeabi-v7a.apk",
+     "sha256": "709e3d2f68c4b80e53b3aca126c98ebe73390b5a4df5f5b389e4f13c4c1b1797",
+     "size": 19865137,
+     "versionCode": 79,
+     "versionName": "0.22.0",
      "minSdk": 24
     },
     {
@@ -656,11 +656,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-arm64-v8a.apk",
-     "sha256": "8e1d88a9f5e0c25aa10cf9a72b30a8055bc9ddaf5ed7234086fd848e62ce1c37",
-     "size": 20639817,
-     "versionCode": 78,
-     "versionName": "0.21.0",
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.22.0/nextplayer-v0.22.0-arm64-v8a.apk",
+     "sha256": "a151e037d5a8af44dc6d539e7d12b7e7604d543308c585217219b5d78ecb906a",
+     "size": 21292021,
+     "versionCode": 79,
+     "versionName": "0.22.0",
      "minSdk": 24
     },
     {
@@ -668,11 +668,11 @@
      "abis": [
       "x86"
      ],
-     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-x86.apk",
-     "sha256": "aee78dafc57c44d34cad6e2222df39e2d40df69e60c7765e28c2d7e75b07843d",
-     "size": 22144629,
-     "versionCode": 78,
-     "versionName": "0.21.0",
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.22.0/nextplayer-v0.22.0-x86.apk",
+     "sha256": "448248db269d565eeaa0a43a5a35acaacd3b734bebab531b4cdd504cec949fbc",
+     "size": 22747681,
+     "versionCode": 79,
+     "versionName": "0.22.0",
      "minSdk": 24
     },
     {
@@ -680,11 +680,11 @@
      "abis": [
       "x86_64"
      ],
-     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.21.0/nextplayer-v0.21.0-x86_64.apk",
-     "sha256": "4d0d3dc9c94fd6a7daec1c0fc067716a410a668d9b589c08f65c55e6939a532e",
-     "size": 24791555,
-     "versionCode": 78,
-     "versionName": "0.21.0",
+     "url": "https://github.com/anilbeesetti/nextplayer/releases/download/v0.22.0/nextplayer-v0.22.0-x86_64.apk",
+     "sha256": "232956b4afdbe3c53898510945ef1bc9f7bfa4bef579ec52dd04376d7ee5ff49",
+     "size": 25460159,
+     "versionCode": 79,
+     "versionName": "0.22.0",
      "minSdk": 24
     }
    ]
@@ -1097,7 +1097,7 @@
    "cert": "d374b8de5057013143c7d1515a015598c2df403be8160cae01a58c227e6e86aa",
    "version": "2.2.0.2",
    "released": "2026-12-15",
-   "stars": 3600,
+   "stars": 3700,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/syncthing.png",
    "files": [
     {
@@ -1243,8 +1243,8 @@
    "summary": "Give the remote's buttons new jobs, like opening an app with a long press.",
    "repo": "keymapperorg/KeyMapper",
    "cert": "2f41a816b8d60aa1d7cd4976b4452b0335e583d4f4ab14071f303177850ce460",
-   "version": "4.7.2",
-   "released": "2026-11-25",
+   "version": "4.7.3",
+   "released": "2026-12-17",
    "stars": 2900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/keymapper.png",
    "files": [
@@ -1256,11 +1256,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/keymapperorg/KeyMapper/releases/download/v4.7.2/keymapper-4.7.2-foss.apk",
-     "sha256": "916575a9b2a196e539a1505eddeee772e946a9ea251fb8d5c5c29e0c9d7c3e2b",
-     "size": 15073006,
-     "versionCode": 298,
-     "versionName": "4.7.2-foss",
+     "url": "https://github.com/keymapperorg/KeyMapper/releases/download/v4.7.3/keymapper-4.7.3-foss.apk",
+     "sha256": "525a5650b7d2ae3a8eeb7ae11734f4ae324c4b621c219b572d2561656daecf66",
+     "size": 15119434,
+     "versionCode": 302,
+     "versionName": "4.7.3-foss",
      "minSdk": 26
     }
    ]
@@ -1306,8 +1306,8 @@
    "summary": "Reach your home network and servers from anywhere, privately.",
    "repo": "tailscale/tailscale-android",
    "cert": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
-   "version": "1.106.5",
-   "released": "2026-12-14",
+   "version": "1.106.7",
+   "released": "2026-12-17",
    "stars": 3100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tailscale.png",
    "files": [
@@ -1319,11 +1319,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/tailscale/tailscale-android/releases/download/1.106.5-t051131ddb-ga2299de8f/tailscale-android-universal-1.106.5.apk",
-     "sha256": "ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe",
-     "size": 107952721,
-     "versionCode": 299504230,
-     "versionName": "1.106.5-t051131ddb-ga2299de8f",
+     "url": "https://github.com/tailscale/tailscale-android/releases/download/1.106.7-t6e0a772fa-gcadacfb78/tailscale-android-universal-1.106.7.apk",
+     "sha256": "de7e58c3c3fbda418580a9048a5d4e12edebf57990ac2c2aa44ddc78f3109463",
+     "size": 107919953,
+     "versionCode": 299575270,
+     "versionName": "1.106.7-t6e0a772fa-gcadacfb78",
      "minSdk": 26
     }
    ]
