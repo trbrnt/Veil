@@ -11,6 +11,14 @@
    ]
   },
   {
+   "key": "google|chromecast|sabrina",
+   "name": "Chromecast with Google TV (4K)",
+   "tvs": 6,
+   "android": [
+    "14"
+   ]
+  },
+  {
    "key": "xiaomi|mitv-afmu0|twilight",
    "name": "Xiaomi MiTV-AFMU0",
    "tvs": 5,
@@ -19,17 +27,9 @@
    ]
   },
   {
-   "key": "google|chromecast|sabrina",
-   "name": "Chromecast with Google TV (4K)",
-   "tvs": 4,
-   "android": [
-    "14"
-   ]
-  },
-  {
    "key": "xiaomi|mibox4|oneday",
    "name": "Xiaomi MIBOX4",
-   "tvs": 3,
+   "tvs": 4,
    "android": [
     "9"
    ]
