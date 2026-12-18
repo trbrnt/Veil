@@ -48,8 +48,8 @@
    "summary": "YouTube without ads, with SponsorBlock, no Google sign-in needed.",
    "repo": "yuliskov/SmartTube",
    "cert": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
-   "version": "32.97",
-   "released": "2026-12-14",
+   "version": "32.99",
+   "released": "2026-12-18",
    "stars": 37000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/smarttube.png",
    "files": [
@@ -58,11 +58,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_armeabi-v7a.apk",
-     "sha256": "fd5da3b3c83818431bcd994a44ecc3f5a4a8d8605d16ba40ab8fabf5f83d1f9f",
-     "size": 25680390,
-     "versionCode": 2487,
-     "versionName": "32.97",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_armeabi-v7a.apk",
+     "sha256": "56b88d0f5c572687259b939cc94fdf1043eafce1611a6fde538d175adf87dd14",
+     "size": 25681348,
+     "versionCode": 2489,
+     "versionName": "32.99",
      "minSdk": 17
     },
     {
@@ -70,11 +70,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_arm64-v8a.apk",
-     "sha256": "94162288943f9e19901f1cb2ac52f8d6d4ed8aa0b50da1a0a3a0438e042405b8",
-     "size": 26894064,
-     "versionCode": 2487,
-     "versionName": "32.97",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk",
+     "sha256": "d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba",
+     "size": 26895008,
+     "versionCode": 2489,
+     "versionName": "32.99",
      "minSdk": 17
     },
     {
@@ -82,11 +82,11 @@
      "abis": [
       "x86"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.97s/SmartTube_stable_32.97_x86.apk",
-     "sha256": "c2bba5df736e749d560e809e48ac55cd4ba097ee10e68759e937945786a8b637",
-     "size": 28558781,
-     "versionCode": 2487,
-     "versionName": "32.97",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_x86.apk",
+     "sha256": "336a531f9f27d23e2478605991ffe42752690f7fe0f809866756eda43db1d243",
+     "size": 28559726,
+     "versionCode": 2489,
+     "versionName": "32.99",
      "minSdk": 17
     }
    ]
@@ -908,8 +908,8 @@
    "summary": "Photos and videos from your own Immich server, with a slideshow screensaver.",
    "repo": "giejay/Immich-Android-TV",
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
-   "version": "8.0.0",
-   "released": "2026-12-10",
+   "version": "8.0.1",
+   "released": "2026-12-18",
    "stars": 950,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
@@ -921,11 +921,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.0.0/ImmichTV-8.0.0.apk",
-     "sha256": "c0b7ce30942c23f0309e4777567e500a5b14558b5b4ba12bdec94b3c02f6f9d1",
-     "size": 52658524,
-     "versionCode": 154,
-     "versionName": "8.0.0",
+     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.0.1/ImmichTV-8.0.1.apk",
+     "sha256": "083f9aff72104660f71dbede92ef566d01e946a7759f96eec7e7d50713b0bbd2",
+     "size": 52629771,
+     "versionCode": 157,
+     "versionName": "8.0.1",
      "minSdk": 24
     }
    ]
@@ -1275,7 +1275,7 @@
    "cert": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
    "version": "5.22.38.0",
    "released": "2026-12-15",
-   "stars": 4400,
+   "stars": 4500,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/protonvpn.webp",
    "files": [
     {
