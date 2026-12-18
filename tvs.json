@@ -5,7 +5,7 @@
   {
    "key": "google|google tv streamer|kirkwood",
    "name": "Google TV Streamer 4K",
-   "tvs": 9,
+   "tvs": 10,
    "android": [
     "14"
    ]
@@ -13,7 +13,7 @@
   {
    "key": "google|chromecast|sabrina",
    "name": "Chromecast with Google TV (4K)",
-   "tvs": 6,
+   "tvs": 7,
    "android": [
     "14"
    ]
@@ -32,6 +32,14 @@
    "tvs": 4,
    "android": [
     "9"
+   ]
+  },
+  {
+   "key": "onn|onn. streaming device 4k pro|sna",
+   "name": "onn. Streaming Device 4K pro",
+   "tvs": 3,
+   "android": [
+    "14"
    ]
   }
  ]
