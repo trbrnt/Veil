@@ -41,6 +41,14 @@
    "android": [
     "14"
    ]
+  },
+  {
+   "key": "tcl|smart tv pro|g08",
+   "name": "TCL Smart TV Pro",
+   "tvs": 3,
+   "android": [
+    "14"
+   ]
   }
  ]
 }
