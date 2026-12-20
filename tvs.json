@@ -5,7 +5,7 @@
   {
    "key": "google|google tv streamer|kirkwood",
    "name": "Google TV Streamer 4K",
-   "tvs": 10,
+   "tvs": 11,
    "android": [
     "14"
    ]
@@ -21,7 +21,7 @@
   {
    "key": "xiaomi|mitv-afmu0|twilight",
    "name": "Xiaomi MiTV-AFMU0",
-   "tvs": 5,
+   "tvs": 6,
    "android": [
     "14"
    ]
@@ -29,7 +29,7 @@
   {
    "key": "xiaomi|mibox4|oneday",
    "name": "Xiaomi MIBOX4",
-   "tvs": 4,
+   "tvs": 5,
    "android": [
     "9"
    ]
