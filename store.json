@@ -231,8 +231,8 @@
    "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
    "repo": "ysosrs123/NuvioTV-Fork",
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
-   "version": "1.2.0-arc.6.1",
-   "released": "2026-12-14",
+   "version": "1.2.0-arc.8",
+   "released": "2026-12-20",
    "stars": 500,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
@@ -241,11 +241,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.6.1/app-full-armeabi-v7a-release.apk",
-     "sha256": "5620881694adc47430d6a2bd617e598cd018bdf22c54ee9997d81f7c813dbbf0",
-     "size": 108229375,
-     "versionCode": 1695,
-     "versionName": "1.2.0-arc.6.1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.8/app-full-armeabi-v7a-release.apk",
+     "sha256": "f0a26ec8556579d9744b30a261a9074529590467fec8e0d2514d28236af32822",
+     "size": 108572879,
+     "versionCode": 1696,
+     "versionName": "1.2.0-arc.8-pre1",
      "minSdk": 24
     },
     {
@@ -253,11 +253,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.6.1/app-full-arm64-v8a-release.apk",
-     "sha256": "27f12d2bb816bed16c6b1b8907a46d6adb6c45fa3c4e487d1dcdbcb78e3d6fd4",
-     "size": 111426659,
-     "versionCode": 1695,
-     "versionName": "1.2.0-arc.6.1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.8/app-full-arm64-v8a-release.apk",
+     "sha256": "3705bae38579f45fb8fb5a18db03bcf5235837e161b1bcb3110747fc287365d9",
+     "size": 111771363,
+     "versionCode": 1696,
+     "versionName": "1.2.0-arc.8-pre1",
      "minSdk": 24
     }
    ]
@@ -636,7 +636,7 @@
    "cert": "d37cabf3676cf58224fb242c8dd209129d05880379295faaa6d0fb607bec131b",
    "version": "0.22.0",
    "released": "2026-12-17",
-   "stars": 4900,
+   "stars": 5000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nextplayer.png",
    "files": [
     {
