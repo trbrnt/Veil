@@ -19,19 +19,19 @@
    ]
   },
   {
+   "key": "xiaomi|mibox4|oneday",
+   "name": "Xiaomi MIBOX4",
+   "tvs": 6,
+   "android": [
+    "9"
+   ]
+  },
+  {
    "key": "xiaomi|mitv-afmu0|twilight",
    "name": "Xiaomi MiTV-AFMU0",
    "tvs": 6,
    "android": [
     "14"
-   ]
-  },
-  {
-   "key": "xiaomi|mibox4|oneday",
-   "name": "Xiaomi MIBOX4",
-   "tvs": 5,
-   "android": [
-    "9"
    ]
   },
   {
