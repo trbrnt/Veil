@@ -170,7 +170,7 @@
    "cert": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
    "version": "1.1.1",
    "released": "2026-11-21",
-   "stars": 3900,
+   "stars": 4000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvio.png",
    "files": [
     {
@@ -371,7 +371,7 @@
    "cert": "e54fda99b452214b3522deb5de14e2dddc06da8de5db1fa7591dce2d80af96a8",
    "version": "1.1.2",
    "released": "2026-11-20",
-   "stars": 3500,
+   "stars": 3600,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/wholphin.png",
    "files": [
     {
@@ -938,8 +938,8 @@
    "summary": "Your Home Assistant dashboards on the TV.",
    "repo": "home-assistant/android",
    "cert": "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a",
-   "version": "2026.11.1",
-   "released": "2026-11-02",
+   "version": "2026.12.3",
+   "released": "2026-12-15",
    "stars": 4100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/homeassistant.png",
    "files": [
@@ -951,12 +951,12 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/home-assistant/android/releases/download/2026.11.1/app-full-release.apk",
-     "sha256": "9c11abaf9e1b832894c49d806f66769ed76f99bac26cd1da029e2a9df227e41f",
-     "size": 43986826,
-     "versionCode": 25506,
-     "versionName": "2026.11.1-full",
-     "minSdk": 23
+     "url": "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk",
+     "sha256": "46c50b57b969e825c57f177cafcbf488087dd6bb1161539f1c32a0081faa74b8",
+     "size": 66017831,
+     "versionCode": 26808,
+     "versionName": "2026.12.3-full",
+     "minSdk": 24
     }
    ]
   },
