@@ -233,7 +233,7 @@
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
    "version": "1.2.0-arc.8",
    "released": "2026-12-20",
-   "stars": 500,
+   "stars": 510,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
     {
@@ -910,7 +910,7 @@
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
    "version": "8.0.1",
    "released": "2026-12-18",
-   "stars": 950,
+   "stars": 960,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
     {
@@ -1215,7 +1215,7 @@
    "cert": "f490032be5383f55900495fa7fc207ece2e786a5c2c6cc52027b99548a9ce938",
    "version": "2.3.0-rc0",
    "released": "2026-12-11",
-   "stars": 8700,
+   "stars": 8800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/sdmaid.png",
    "files": [
     {
