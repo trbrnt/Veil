@@ -11,7 +11,7 @@
    "cert": "378ea3935af1b95c32f6ce193f4ff7f420cdc2d7160c8c866d28d6a91042ec9a",
    "version": "2.0.3",
    "released": "2026-10-16",
-   "stars": 3800,
+   "stars": 3900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tizentube.png",
    "files": [
     {
@@ -422,7 +422,7 @@
    "cert": "16d9fd71477fa875c7f16a36cb29dd1b64e1084abe95e3093406c54cc26a3dca",
    "version": "0.55.2",
    "released": "2026-10-16",
-   "stars": 5400,
+   "stars": 5500,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamyfin.png",
    "files": [
     {
@@ -790,8 +790,8 @@
    "summary": "An IPTV player made for the TV: Xtream and M3U playlists with a programme guide.",
    "repo": "Davidona/StreamVault-IPTV",
    "cert": "c248b65f3ef3ac2b61c6b21e6129fb1396924a015b6bef21566aced827bf4f4d",
-   "version": "1.2.8",
-   "released": "2026-12-02",
+   "version": "1.3.0",
+   "released": "2026-12-22",
    "stars": 1200,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamvault.png",
    "files": [
@@ -801,11 +801,11 @@
       "arm64-v8a",
       "armeabi-v7a"
      ],
-     "url": "https://github.com/Davidona/StreamVault-IPTV/releases/download/v1.2.8/StreamVault-1.2.8.apk",
-     "sha256": "4de34f143549c8013c403659dc059fe8ce7849d299f3571436b9da4eaae9fb08",
-     "size": 60295949,
-     "versionCode": 30,
-     "versionName": "1.2.8",
+     "url": "https://github.com/Davidona/StreamVault-IPTV/releases/download/v1.3.0/StreamVault-1.3.0.apk",
+     "sha256": "ab1ef8528367b70b58c9e690f8694b6b8b11198a0d8f0091169ee483b4d1b4ad",
+     "size": 63460942,
+     "versionCode": 32,
+     "versionName": "1.3.0",
      "minSdk": 25
     }
    ]
