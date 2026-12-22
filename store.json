@@ -131,7 +131,7 @@
    "cert": "4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40",
    "version": "3.0.5",
    "released": "2026-11-16",
-   "stars": 4200,
+   "stars": 4300,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/flow.png",
    "files": [
     {
@@ -231,8 +231,8 @@
    "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
    "repo": "ysosrs123/NuvioTV-Fork",
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
-   "version": "1.2.0-arc.8",
-   "released": "2026-12-20",
+   "version": "1.2.0-arc.9.1",
+   "released": "2026-12-22",
    "stars": 510,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
@@ -241,11 +241,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.8/app-full-armeabi-v7a-release.apk",
-     "sha256": "f0a26ec8556579d9744b30a261a9074529590467fec8e0d2514d28236af32822",
-     "size": 108572879,
-     "versionCode": 1696,
-     "versionName": "1.2.0-arc.8-pre1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.1/app-full-armeabi-v7a-release.apk",
+     "sha256": "1d1f2ae0e3341d013f3ee52fb1ad43a9e085af35e1437da25c88ef24f17a8ee3",
+     "size": 110614945,
+     "versionCode": 1705,
+     "versionName": "1.2.0-arc.9.1",
      "minSdk": 24
     },
     {
@@ -253,11 +253,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.8/app-full-arm64-v8a-release.apk",
-     "sha256": "3705bae38579f45fb8fb5a18db03bcf5235837e161b1bcb3110747fc287365d9",
-     "size": 111771363,
-     "versionCode": 1696,
-     "versionName": "1.2.0-arc.8-pre1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.1/app-full-arm64-v8a-release.apk",
+     "sha256": "060b2b8f1870ea89070796d1779ce18ed1492cd3f5976f8c4a972754416cf1f5",
+     "size": 113813429,
+     "versionCode": 1705,
+     "versionName": "1.2.0-arc.9.1",
      "minSdk": 24
     }
    ]
@@ -339,8 +339,8 @@
    "summary": "Watch your own Jellyfin media server.",
    "repo": "jellyfin/jellyfin-androidtv",
    "cert": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
-   "version": "0.20.2",
-   "released": "2026-12-07",
+   "version": "0.20.3",
+   "released": "2026-12-22",
    "stars": 4800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/jellyfin.png",
    "files": [
@@ -352,11 +352,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.2/jellyfin-androidtv-v0.20.2-release.apk",
-     "sha256": "c7e2c84f916a43d8403b117d64cfd289d0fac16fa86233e9aa06acdf90ac9701",
-     "size": 29957352,
-     "versionCode": 200299,
-     "versionName": "0.20.2",
+     "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.3/jellyfin-androidtv-v0.20.3-release.apk",
+     "sha256": "db5c41231de546b9444c2a24d4c6b754f8479ce40bdfce1928ee3261fa00914a",
+     "size": 29957351,
+     "versionCode": 200399,
+     "versionName": "0.20.3",
      "minSdk": 23
     }
    ]
