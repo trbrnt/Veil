@@ -231,8 +231,8 @@
    "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
    "repo": "ysosrs123/NuvioTV-Fork",
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
-   "version": "1.2.0-arc.9.1",
-   "released": "2026-12-22",
+   "version": "1.2.0-arc.9.2",
+   "released": "2026-12-23",
    "stars": 520,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
@@ -241,11 +241,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.1/app-full-armeabi-v7a-release.apk",
-     "sha256": "1d1f2ae0e3341d013f3ee52fb1ad43a9e085af35e1437da25c88ef24f17a8ee3",
-     "size": 110614945,
-     "versionCode": 1705,
-     "versionName": "1.2.0-arc.9.1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.2/app-full-armeabi-v7a-release.apk",
+     "sha256": "b2f6d76b25c89a8014cb45ed6fcd7bd523ca64942bdbed4c0115434dfab6fb4f",
+     "size": 110766893,
+     "versionCode": 1707,
+     "versionName": "1.2.0-arc.9.2",
      "minSdk": 24
     },
     {
@@ -253,11 +253,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.1/app-full-arm64-v8a-release.apk",
-     "sha256": "060b2b8f1870ea89070796d1779ce18ed1492cd3f5976f8c4a972754416cf1f5",
-     "size": 113813429,
-     "versionCode": 1705,
-     "versionName": "1.2.0-arc.9.1",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.2/app-full-arm64-v8a-release.apk",
+     "sha256": "251839b4c6eb5071bdd2891f93ec59fe29e47f70accd23db3cca63eb424b42a7",
+     "size": 113965377,
+     "versionCode": 1707,
+     "versionName": "1.2.0-arc.9.2",
      "minSdk": 24
     }
    ]
@@ -422,7 +422,7 @@
    "cert": "16d9fd71477fa875c7f16a36cb29dd1b64e1084abe95e3093406c54cc26a3dca",
    "version": "0.55.2",
    "released": "2026-10-16",
-   "stars": 5500,
+   "stars": 5400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamyfin.png",
    "files": [
     {
