@@ -5,7 +5,7 @@
   {
    "key": "google|google tv streamer|kirkwood",
    "name": "Google TV Streamer 4K",
-   "tvs": 12,
+   "tvs": 13,
    "android": [
     "14"
    ]
@@ -43,8 +43,24 @@
    ]
   },
   {
+   "key": "hisense|smarttv 4k ffm|hengshan",
+   "name": "Hisense SmartTV 4K FFM",
+   "tvs": 3,
+   "android": [
+    "12"
+   ]
+  },
+  {
    "key": "tcl|smart tv pro|g08",
    "name": "TCL Smart TV Pro",
+   "tvs": 3,
+   "android": [
+    "14"
+   ]
+  },
+  {
+   "key": "xiaomi|mitv-mztu0|river",
+   "name": "Xiaomi MiTV-MZTU0",
    "tvs": 3,
    "android": [
     "14"
