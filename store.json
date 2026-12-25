@@ -231,8 +231,8 @@
    "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
    "repo": "ysosrs123/NuvioTV-Fork",
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
-   "version": "1.2.0-arc.9.2",
-   "released": "2026-12-23",
+   "version": "1.2.0-arc.9.3",
+   "released": "2026-12-25",
    "stars": 530,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
@@ -241,11 +241,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.2/app-full-armeabi-v7a-release.apk",
-     "sha256": "b2f6d76b25c89a8014cb45ed6fcd7bd523ca64942bdbed4c0115434dfab6fb4f",
-     "size": 110766893,
-     "versionCode": 1707,
-     "versionName": "1.2.0-arc.9.2",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.3/app-full-armeabi-v7a-release.apk",
+     "sha256": "cd30cb638dda3d7f4aa231ec11e70e045310aa0c7bbb571a5979630165d4ab75",
+     "size": 110951793,
+     "versionCode": 1718,
+     "versionName": "1.2.0-arc.9.3",
      "minSdk": 24
     },
     {
@@ -253,11 +253,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.2/app-full-arm64-v8a-release.apk",
-     "sha256": "251839b4c6eb5071bdd2891f93ec59fe29e47f70accd23db3cca63eb424b42a7",
-     "size": 113965377,
-     "versionCode": 1707,
-     "versionName": "1.2.0-arc.9.2",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.3/app-full-arm64-v8a-release.apk",
+     "sha256": "134f1b0ba15aabd83926488c033856fca37bf7b785e6e536fe97636014bcda8d",
+     "size": 114150281,
+     "versionCode": 1718,
+     "versionName": "1.2.0-arc.9.3",
      "minSdk": 24
     }
    ]
@@ -908,8 +908,8 @@
    "summary": "Photos and videos from your own Immich server, with a slideshow screensaver.",
    "repo": "giejay/Immich-Android-TV",
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
-   "version": "8.0.1",
-   "released": "2026-12-18",
+   "version": "8.3.0",
+   "released": "2026-12-25",
    "stars": 960,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
@@ -921,11 +921,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.0.1/ImmichTV-8.0.1.apk",
-     "sha256": "083f9aff72104660f71dbede92ef566d01e946a7759f96eec7e7d50713b0bbd2",
-     "size": 52629771,
-     "versionCode": 157,
-     "versionName": "8.0.1",
+     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.3.0/ImmichTV-8.3.0.apk",
+     "sha256": "40e4e832aaf68593fb06f61537c64fa5f4a1edee9f39ec1aff5393729896cc87",
+     "size": 52760980,
+     "versionCode": 162,
+     "versionName": "8.3.0",
      "minSdk": 24
     }
    ]
