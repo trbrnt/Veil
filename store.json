@@ -636,7 +636,7 @@
    "cert": "d37cabf3676cf58224fb242c8dd209129d05880379295faaa6d0fb607bec131b",
    "version": "0.22.0",
    "released": "2026-12-17",
-   "stars": 5000,
+   "stars": 5100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nextplayer.png",
    "files": [
     {
@@ -1308,7 +1308,7 @@
    "cert": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
    "version": "1.106.7",
    "released": "2026-12-17",
-   "stars": 3100,
+   "stars": 3200,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/tailscale.png",
    "files": [
     {
