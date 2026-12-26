@@ -231,8 +231,8 @@
    "summary": "Nuvio plus Jellyfin, Emby, seek thumbnails, watch party and a release calendar.",
    "repo": "ysosrs123/NuvioTV-Fork",
    "cert": "d3a8a451ad60f4e1d905d1d1dccdd8c8210da6b497bb5bd18a601cb80cc0026b",
-   "version": "1.2.0-arc.9.3",
-   "released": "2026-12-25",
+   "version": "1.2.0-arc.10",
+   "released": "2026-12-26",
    "stars": 530,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioarc.webp",
    "files": [
@@ -241,11 +241,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.3/app-full-armeabi-v7a-release.apk",
-     "sha256": "cd30cb638dda3d7f4aa231ec11e70e045310aa0c7bbb571a5979630165d4ab75",
-     "size": 110951793,
-     "versionCode": 1718,
-     "versionName": "1.2.0-arc.9.3",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.10/app-full-armeabi-v7a-release.apk",
+     "sha256": "36d44339965614c4e514f5d672bbf569fcc97882d089785657a32ef6b4996901",
+     "size": 111559965,
+     "versionCode": 1723,
+     "versionName": "1.2.0-arc.10",
      "minSdk": 24
     },
     {
@@ -253,11 +253,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.9.3/app-full-arm64-v8a-release.apk",
-     "sha256": "134f1b0ba15aabd83926488c033856fca37bf7b785e6e536fe97636014bcda8d",
-     "size": 114150281,
-     "versionCode": 1718,
-     "versionName": "1.2.0-arc.9.3",
+     "url": "https://github.com/ysosrs123/NuvioTV-Fork/releases/download/1.2.0-arc.10/app-full-arm64-v8a-release.apk",
+     "sha256": "1bbe0e76e27a5afa31a47aaccfacd14aed5a14443fde0b62de395920f435f372",
+     "size": 114758453,
+     "versionCode": 1723,
+     "versionName": "1.2.0-arc.10",
      "minSdk": 24
     }
    ]
