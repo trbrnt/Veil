@@ -43,19 +43,27 @@
    ]
   },
   {
+   "key": "tcl|smart tv pro|g08",
+   "name": "TCL Smart TV Pro",
+   "tvs": 4,
+   "android": [
+    "14"
+   ]
+  },
+  {
+   "key": "google|chromecast hd|boreal",
+   "name": "Chromecast with Google TV (HD)",
+   "tvs": 3,
+   "android": [
+    "14"
+   ]
+  },
+  {
    "key": "hisense|smarttv 4k ffm|hengshan",
    "name": "Hisense SmartTV 4K FFM",
    "tvs": 3,
    "android": [
     "12"
-   ]
-  },
-  {
-   "key": "tcl|smart tv pro|g08",
-   "name": "TCL Smart TV Pro",
-   "tvs": 3,
-   "android": [
-    "14"
    ]
   },
   {
