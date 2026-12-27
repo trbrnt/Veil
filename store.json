@@ -341,7 +341,7 @@
    "cert": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
    "version": "0.20.3",
    "released": "2026-12-22",
-   "stars": 4900,
+   "stars": 4800,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/jellyfin.png",
    "files": [
     {
@@ -908,8 +908,8 @@
    "summary": "Photos and videos from your own Immich server, with a slideshow screensaver.",
    "repo": "giejay/Immich-Android-TV",
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
-   "version": "8.3.0",
-   "released": "2026-12-25",
+   "version": "8.5.0",
+   "released": "2026-12-27",
    "stars": 960,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
@@ -921,11 +921,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.3.0/ImmichTV-8.3.0.apk",
-     "sha256": "40e4e832aaf68593fb06f61537c64fa5f4a1edee9f39ec1aff5393729896cc87",
-     "size": 52760980,
-     "versionCode": 162,
-     "versionName": "8.3.0",
+     "url": "https://github.com/giejay/Immich-Android-TV/releases/download/8.5.0/ImmichTV-8.5.0.apk",
+     "sha256": "e28523764142dfc1525ae603920bd5daeb649d7aa997c9b19688cad0f2d0c2e5",
+     "size": 52790716,
+     "versionCode": 164,
+     "versionName": "8.5.0",
      "minSdk": 24
     }
    ]
@@ -940,7 +940,7 @@
    "cert": "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a",
    "version": "2026.12.3",
    "released": "2026-12-15",
-   "stars": 4100,
+   "stars": 4200,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/homeassistant.png",
    "files": [
     {
