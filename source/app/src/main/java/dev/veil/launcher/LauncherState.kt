@@ -212,8 +212,14 @@ class LauncherState(private val context: Context, private val scope: CoroutineSc
         // own (the Home-button helper bringing Veil back after the TV's launcher), and must not close it.
         if (screen == Screen.SETUP) { resetIdle(); return }
         sheet = null
+        watchSheet = null
         privacySheet = false
         musicSheet = false
+        veilMenuOpen = false
+        weatherPicker = false
+        vizSettingsOpen = false
+        updateDialog = false
+        menuReturn = null
         resetIdle()
         screen = Screen.HOME
         homeTick++

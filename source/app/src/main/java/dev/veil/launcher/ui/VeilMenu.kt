@@ -69,6 +69,7 @@ import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import dev.veil.launcher.LauncherState
+import dev.veil.launcher.Screen
 import dev.veil.launcher.data.Weather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -81,6 +82,7 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun VeilMenuAnchor(state: LauncherState) {
+    val wordmarkButton = remember { FocusRequester() }
     val firstItem = remember { FocusRequester() }
     // focusGroup: the button and its menu share one focus parent, so moving focus between them never
     // reads as "focus left" for a moment (which closed the menu right after OK opened it).
@@ -94,13 +96,24 @@ fun VeilMenuAnchor(state: LauncherState) {
                 if (state.veilMenuOpen) { Sfx.back(); state.veilMenuOpen = false }
                 else { Sfx.open(); state.veilMenuOpen = true; state.veilMenuFocusTick++ }
             },
-            // Back from the "veil" button closes the menu if it's open, otherwise returns to the page.
-            modifier = Modifier.focusSound(1.12f).onPreviewKeyEvent { e ->
-                if (e.key == Key.Back && e.type == KeyEventType.KeyUp) {
+            // Back from the "veil" button closes the menu if open, returns to Home on Home, or lets
+            // sub-screens (Drawer, Store) handle Back themselves.
+            modifier = Modifier.focusRequester(wordmarkButton).focusSound(1.12f).onPreviewKeyEvent { e ->
+                if (e.key != Key.Back) return@onPreviewKeyEvent false
+                val action = VeilMenuPolicy.onWordmarkBack(
+                    menuOpen = state.veilMenuOpen,
+                    onHomeScreen = state.screen == Screen.HOME,
+                )
+                if (action == VeilMenuPolicy.WordmarkBackAction.PASS_THROUGH) return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyUp) {
                     Sfx.back()
-                    if (state.veilMenuOpen) state.veilMenuOpen = false else state.focusHome()
-                    true
-                } else e.key == Key.Back
+                    when (action) {
+                        VeilMenuPolicy.WordmarkBackAction.CLOSE_MENU -> state.veilMenuOpen = false
+                        VeilMenuPolicy.WordmarkBackAction.FOCUS_HOME -> state.focusHome()
+                        VeilMenuPolicy.WordmarkBackAction.PASS_THROUGH -> Unit
+                    }
+                }
+                true
             },
             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
             colors = ClickableSurfaceDefaults.colors(
@@ -136,7 +149,7 @@ fun VeilMenuAnchor(state: LauncherState) {
         Box(Modifier.floatingBelow(40.dp)) {
             // Kept built while on Home (it was rebuilt from scratch on every open, which stuttered); while
             // closed it isn't placed on screen, so the remote can never move focus into it.
-            KeptPanel(open = state.veilMenuOpen) { VeilPanel(state, firstItem) }
+            KeptPanel(open = state.veilMenuOpen) { VeilPanel(state, firstItem, wordmarkButton) }
         }
     }
 }
@@ -170,7 +183,7 @@ private fun KeptPanel(open: Boolean, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun VeilPanel(state: LauncherState, firstItem: FocusRequester) {
+private fun VeilPanel(state: LauncherState, firstItem: FocusRequester, wordmarkButton: FocusRequester) {
     var focusedTheme by remember { mutableStateOf<VeilThemeSpec?>(null) }
     // Opened with OK: move focus to the first item once the panel is placed (it's placed the frame it opens).
     LaunchedEffect(state.veilMenuFocusTick) {
@@ -207,9 +220,16 @@ private fun VeilPanel(state: LauncherState, firstItem: FocusRequester) {
     Column(
         Modifier
             .onPreviewKeyEvent { e ->
-                // Back closes the menu by sending focus back to the page.
-                if (e.key == Key.Back && e.type == KeyEventType.KeyUp) { Sfx.back(); state.focusHome(); true }
-                else e.key == Key.Back
+                // Back always closes the menu, then returns focus to Home (or the wordmark on sub-screens).
+                if (e.key == Key.Back && e.type == KeyEventType.KeyUp) {
+                    Sfx.back()
+                    state.veilMenuOpen = false
+                    when (VeilMenuPolicy.onPanelBack(onHomeScreen = state.screen == Screen.HOME)) {
+                        VeilMenuPolicy.PanelBackAction.CLOSE_AND_FOCUS_HOME -> state.focusHome()
+                        VeilMenuPolicy.PanelBackAction.CLOSE_AND_FOCUS_WORDMARK -> runCatching { wordmarkButton.requestFocus() }
+                    }
+                    true
+                } else e.key == Key.Back
             }
             .width(330.dp).heightIn(max = 445.dp).clip(RoundedCornerShape(20.dp)).background(Veil.Sheet)
             .border(1.dp, Veil.Line, RoundedCornerShape(20.dp))

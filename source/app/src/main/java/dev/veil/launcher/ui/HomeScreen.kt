@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -42,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameMillis
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,17 +82,33 @@ private val EDGE = 48.dp
 fun HomeScreen(state: LauncherState) {
     val hero = state.focused ?: state.items.firstOrNull()
     val firstFocus = remember { FocusRequester() }
+    val firstContinueFocus = remember { FocusRequester() }
+    // Coming back from the shelf: start at the end of the row, so its card is there to get the focus.
+    val continueListState = rememberLazyListState(if (state.lastFocusKey == "shelf") state.items.size else 0)
+    val appsListState = rememberLazyListState()
     val requesters = remember { HashMap<String, FocusRequester>() }
     val focusKey: (String) -> FocusRequester = { k -> requesters.getOrPut(k) { FocusRequester() } }
 
     // On start and each time Home is pressed: go back to the item last used on Home (e.g. the app you
-    // launched); fall back to the first app. Not re-run when the Trakt list loads, so focus never jumps
-    // while you're moving around. apps.isEmpty() only flips once, on a cold start (well under a second).
+    // launched); fall back to the first app (scrolling back to 0 if recycled), then Continue Watching.
+    // Not re-run when the Trakt list loads, so focus never jumps while you're moving around.
+    // apps.isEmpty() only flips once, on a cold start (well under a second).
     LaunchedEffect(state.homeTick, state.apps.isEmpty()) {
         delay(60)
-        val last = state.lastFocusKey?.let { requesters[it] }
-        val ok = last != null && runCatching { last.requestFocus() }.isSuccess
-        if (!ok) runCatching { firstFocus.requestFocus() }
+        HomeFocusPlan.restoreHomeFocus(
+            lastFocusKey = state.lastFocusKey,
+            tryFocus = { key ->
+                val requester = when (key) {
+                    HomeFocusPlan.KEY_FIRST_APP -> firstFocus
+                    HomeFocusPlan.KEY_FIRST_CONTINUE -> firstContinueFocus
+                    else -> requesters[key]
+                }
+                requester != null && runCatching { requester.requestFocus() }.isSuccess
+            },
+            scrollAppsToStart = { appsListState.scrollToItem(0) },
+            scrollContinueToStart = { continueListState.scrollToItem(0) },
+            waitForFrame = { withFrameNanos { } },
+        )
     }
 
     // Colour and frost come from the small card image (the same picture as the 4K backdrop): both are
@@ -148,9 +166,9 @@ fun HomeScreen(state: LauncherState) {
             Column(Modifier.recede(frost)) {
                 Hero(if (state.shelfFocused) SHELF_HERO else hero, state, Modifier.padding(horizontal = EDGE))
                 Spacer(Modifier.height(24.dp))
-                ContinueRow(state, focusKey)
+                ContinueRow(state, continueListState, firstContinueFocus, focusKey)
                 Spacer(Modifier.height(14.dp))
-                AppsRow(state, firstFocus, focusKey)
+                AppsRow(state, appsListState, firstFocus, focusKey)
             }
         }
     }
@@ -287,9 +305,12 @@ private fun HeroBody(hero: WatchItem?, state: LauncherState) {
 private val SHELF_HERO = WatchItem(isMovie = true, title = "The Shelf", traktId = null, imdb = null, tmdb = null)
 
 @Composable
-private fun ContinueRow(state: LauncherState, focusKey: (String) -> FocusRequester) {
-    // Coming back from the shelf: start at the end of the row, so its card is there to get the focus.
-    val listState = rememberLazyListState(if (state.lastFocusKey == "shelf") state.items.size else 0)
+private fun ContinueRow(
+    state: LauncherState,
+    listState: LazyListState,
+    firstFocus: FocusRequester,
+    focusKey: (String) -> FocusRequester,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(Modifier.padding(horizontal = EDGE), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Text("Continue watching", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -317,13 +338,14 @@ private fun ContinueRow(state: LauncherState, focusKey: (String) -> FocusRequest
         ) {
             when {
                 !state.connected -> item {
-                    MessagePill("Connect a tracker", "Trakt, Simkl, MDBList or WeTrakr: show what you're watching", state::startConnect)
+                    MessagePill("Connect a tracker", "Trakt, Simkl, MDBList or WeTrakr: show what you're watching", state::startConnect, Modifier.focusRequester(firstFocus))
                 }
                 state.items.isEmpty() -> item {
                     MessagePill(
                         if (state.loading) "Loading…" else (state.error ?: "Nothing in progress"),
                         if (state.loading) "Fetching from ${state.service.title}" else "Start something in ${state.player.title}",
                         { state.refreshWatching(force = true) },
+                        Modifier.focusRequester(firstFocus),
                     )
                 }
                 else -> itemsIndexed(state.items, key = { _, it -> it.key }) { index, item ->
@@ -332,6 +354,7 @@ private fun ContinueRow(state: LauncherState, focusKey: (String) -> FocusRequest
                         onClick = { state.open(item) },
                         onLongClick = { state.watchSheet = item },
                         modifier = Modifier
+                            .then(if (index == 0) Modifier.focusRequester(firstFocus) else Modifier)
                             .remembered(state, "cw:${item.key}", focusKey)
                             .onFocusChanged { if (it.isFocused) { state.focused = item; state.focusedIndex = index } },
                     )
@@ -414,8 +437,12 @@ private fun MessagePill(title: String, body: String, onClick: () -> Unit, modifi
 }
 
 @Composable
-private fun AppsRow(state: LauncherState, firstFocus: FocusRequester, focusKey: (String) -> FocusRequester) {
-    val listState = rememberLazyListState()
+private fun AppsRow(
+    state: LauncherState,
+    listState: LazyListState,
+    firstFocus: FocusRequester,
+    focusKey: (String) -> FocusRequester,
+) {
     val noPins = state.pinnedApps.isEmpty()
     LazyRow(
         state = listState,
