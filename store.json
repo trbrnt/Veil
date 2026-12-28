@@ -131,7 +131,7 @@
    "cert": "4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40",
    "version": "3.0.5",
    "released": "2026-11-16",
-   "stars": 4300,
+   "stars": 4400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/flow.png",
    "files": [
     {
@@ -341,7 +341,7 @@
    "cert": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
    "version": "0.20.3",
    "released": "2026-12-22",
-   "stars": 4800,
+   "stars": 4900,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/jellyfin.png",
    "files": [
     {
@@ -820,7 +820,7 @@
    "cert": "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
    "version": "12.2",
    "released": "2026-09-12",
-   "stars": 7900,
+   "stars": 8000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/moonlight.png",
    "files": [
     {
@@ -910,7 +910,7 @@
    "cert": "7a93fe91a13acf08b6a03ac30dba58eebf0b6d6641fabd945afb0e8554d39866",
    "version": "8.5.0",
    "released": "2026-12-27",
-   "stars": 960,
+   "stars": 970,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/immich.png",
    "files": [
     {
