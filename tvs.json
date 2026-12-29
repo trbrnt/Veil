@@ -5,7 +5,7 @@
   {
    "key": "google|google tv streamer|kirkwood",
    "name": "Google TV Streamer 4K",
-   "tvs": 13,
+   "tvs": 14,
    "android": [
     "14"
    ]
@@ -13,6 +13,14 @@
   {
    "key": "google|chromecast|sabrina",
    "name": "Chromecast with Google TV (4K)",
+   "tvs": 7,
+   "android": [
+    "14"
+   ]
+  },
+  {
+   "key": "xiaomi|mitv-afmu0|twilight",
+   "name": "Xiaomi MiTV-AFMU0",
    "tvs": 7,
    "android": [
     "14"
@@ -27,11 +35,27 @@
    ]
   },
   {
-   "key": "xiaomi|mitv-afmu0|twilight",
-   "name": "Xiaomi MiTV-AFMU0",
-   "tvs": 6,
+   "key": "tcl|smart tv pro|g08",
+   "name": "TCL Smart TV Pro",
+   "tvs": 5,
    "android": [
     "14"
+   ]
+  },
+  {
+   "key": "google|chromecast hd|boreal",
+   "name": "Chromecast with Google TV (HD)",
+   "tvs": 4,
+   "android": [
+    "14"
+   ]
+  },
+  {
+   "key": "hisense|smarttv 4k ffm|hengshan",
+   "name": "Hisense SmartTV 4K FFM",
+   "tvs": 4,
+   "android": [
+    "12"
    ]
   },
   {
@@ -40,30 +64,6 @@
    "tvs": 4,
    "android": [
     "14"
-   ]
-  },
-  {
-   "key": "tcl|smart tv pro|g08",
-   "name": "TCL Smart TV Pro",
-   "tvs": 4,
-   "android": [
-    "14"
-   ]
-  },
-  {
-   "key": "google|chromecast hd|boreal",
-   "name": "Chromecast with Google TV (HD)",
-   "tvs": 3,
-   "android": [
-    "14"
-   ]
-  },
-  {
-   "key": "hisense|smarttv 4k ffm|hengshan",
-   "name": "Hisense SmartTV 4K FFM",
-   "tvs": 3,
-   "android": [
-    "12"
    ]
   },
   {
