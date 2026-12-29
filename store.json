@@ -48,8 +48,8 @@
    "summary": "YouTube without ads, with SponsorBlock, no Google sign-in needed.",
    "repo": "yuliskov/SmartTube",
    "cert": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
-   "version": "32.99",
-   "released": "2026-12-18",
+   "version": "33.07",
+   "released": "2026-12-29",
    "stars": 38000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/smarttube.png",
    "files": [
@@ -58,11 +58,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_armeabi-v7a.apk",
-     "sha256": "56b88d0f5c572687259b939cc94fdf1043eafce1611a6fde538d175adf87dd14",
-     "size": 25681348,
-     "versionCode": 2489,
-     "versionName": "32.99",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/33.07s/SmartTube_stable_33.07_armeabi-v7a.apk",
+     "sha256": "4e620dbde3ce42f0ff5dd9ec09136f044aaa9971e7a7ede57f9cb7f9ac8e9dd7",
+     "size": 25726081,
+     "versionCode": 2497,
+     "versionName": "33.07",
      "minSdk": 17
     },
     {
@@ -70,11 +70,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk",
-     "sha256": "d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba",
-     "size": 26895008,
-     "versionCode": 2489,
-     "versionName": "32.99",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/33.07s/SmartTube_stable_33.07_arm64-v8a.apk",
+     "sha256": "4041dcf3795dbe1cd2469ac61d328082cd2cdd0ba14ecc9a23bbc6076a7dbeec",
+     "size": 26939765,
+     "versionCode": 2497,
+     "versionName": "33.07",
      "minSdk": 17
     },
     {
@@ -82,11 +82,11 @@
      "abis": [
       "x86"
      ],
-     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_x86.apk",
-     "sha256": "336a531f9f27d23e2478605991ffe42752690f7fe0f809866756eda43db1d243",
-     "size": 28559726,
-     "versionCode": 2489,
-     "versionName": "32.99",
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/33.07s/SmartTube_stable_33.07_x86.apk",
+     "sha256": "0f4026d792252baf82593ba3ebdcbf9501dbbe64deb4a1176715f33386f4e640",
+     "size": 28604475,
+     "versionCode": 2497,
+     "versionName": "33.07",
      "minSdk": 17
     }
    ]
@@ -272,7 +272,7 @@
    "cert": "78fc25d0386f16a291f7459429dccf1d80ddaf8c38b2bb4ded4340347743c6e8",
    "version": "1.4.0",
    "released": "2026-12-14",
-   "stars": 110,
+   "stars": 120,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioke.png",
    "files": [
     {
@@ -420,8 +420,8 @@
    "summary": "A modern Jellyfin app with downloads and a clean TV design.",
    "repo": "streamyfin/streamyfin",
    "cert": "16d9fd71477fa875c7f16a36cb29dd1b64e1084abe95e3093406c54cc26a3dca",
-   "version": "0.55.2",
-   "released": "2026-10-16",
+   "version": "0.56.0",
+   "released": "2026-12-29",
    "stars": 5500,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/streamyfin.png",
    "files": [
@@ -432,11 +432,11 @@
       "armeabi-v7a",
       "x86_64"
      ],
-     "url": "https://github.com/streamyfin/streamyfin/releases/download/v0.55.2/streamyfin-android-tv-apk.apk",
-     "sha256": "02b30ea3aad4ebcf97a6d1466f522c91648d3eebae017c4f6b5b6bc772036529",
-     "size": 217470115,
-     "versionCode": 159,
-     "versionName": "0.55.2",
+     "url": "https://github.com/streamyfin/streamyfin/releases/download/v0.56.0/streamyfin-android-tv-apk.apk",
+     "sha256": "e7c5d4dc6bacc7681f437833bd6c0ac3b1910662babcb650bf97d1ad28cf3e38",
+     "size": 210536149,
+     "versionCode": 175,
+     "versionName": "0.56.0",
      "minSdk": 26
     }
    ]
