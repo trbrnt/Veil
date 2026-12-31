@@ -99,8 +99,8 @@
    "summary": "YouTube without Google: no account, no ads, background play and downloads.",
    "repo": "TeamNewPipe/NewPipe",
    "cert": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab",
-   "version": "0.29.3",
-   "released": "2026-11-10",
+   "version": "0.29.4",
+   "released": "2026-12-30",
    "stars": 42000,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/newpipe.png",
    "files": [
@@ -112,11 +112,11 @@
       "x86",
       "x86_64"
      ],
-     "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
-     "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
-     "size": 16980865,
-     "versionCode": 1017,
-     "versionName": "0.29.3",
+     "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.4/NewPipe_v0.29.4.apk",
+     "sha256": "def06224f5d0fbd8381e99bf5099dc2d8981fd358c91ea320834abc46538e0c6",
+     "size": 17554749,
+     "versionCode": 1018,
+     "versionName": "0.29.4",
      "minSdk": 23
     }
    ]
@@ -129,8 +129,8 @@
    "summary": "A private YouTube client with a TV layout, no account needed.",
    "repo": "Flow-Tube/Flow",
    "cert": "4322294ed4caa2d4294140095818080ffe8acc1fbe3cdc76107df45c5286be40",
-   "version": "3.0.5",
-   "released": "2026-11-16",
+   "version": "3.1.0",
+   "released": "2026-12-31",
    "stars": 4400,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/flow.png",
    "files": [
@@ -139,11 +139,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.0.5/flow-foss-armeabi-v7a.apk",
-     "sha256": "30cb0b5854fdfe3c251a207d87116fa9f11c4807d9614b529c7286ef68034dd9",
-     "size": 26798198,
-     "versionCode": 20,
-     "versionName": "3.0.5",
+     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.1.0/flow-foss-armeabi-v7a.apk",
+     "sha256": "baf4af1f4427c03990152f765587e5bee1a03e2b48778995a3fae0b70d41efb5",
+     "size": 23753709,
+     "versionCode": 21,
+     "versionName": "3.1.0",
      "minSdk": 26
     },
     {
@@ -151,11 +151,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.0.5/flow-foss-arm64-v8a.apk",
-     "sha256": "ceab67dc6f22bc6f0afc2dcf6cf07ecd59ddcdff4bb82ce9511d2a807a2867ff",
-     "size": 27815432,
-     "versionCode": 20,
-     "versionName": "3.0.5",
+     "url": "https://github.com/Flow-Tube/Flow/releases/download/v3.1.0/flow-foss-arm64-v8a.apk",
+     "sha256": "360323a309b60f0417752d619e73d2955f541d8010d4bf94d558303eb48772c1",
+     "size": 23755137,
+     "versionCode": 21,
+     "versionName": "3.1.0",
      "minSdk": 26
     }
    ]
@@ -880,7 +880,7 @@
    "cert": "4fa1cb59ea4d8ca8555315eba215205f667975ba8985bbe736904f21bfebbeaf",
    "version": "1.17.0",
    "released": "2026-04-21",
-   "stars": 4600,
+   "stars": 4700,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/lemuroid.png",
    "files": [
     {
