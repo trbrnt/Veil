@@ -11,6 +11,14 @@
    ]
   },
   {
+   "key": "tcl|smart tv pro|g08",
+   "name": "TCL Smart TV Pro",
+   "tvs": 8,
+   "android": [
+    "14"
+   ]
+  },
+  {
    "key": "google|chromecast|sabrina",
    "name": "Chromecast with Google TV (4K)",
    "tvs": 7,
@@ -31,14 +39,6 @@
    "key": "xiaomi|mitv-afmu0|twilight",
    "name": "Xiaomi MiTV-AFMU0",
    "tvs": 7,
-   "android": [
-    "14"
-   ]
-  },
-  {
-   "key": "tcl|smart tv pro|g08",
-   "name": "TCL Smart TV Pro",
-   "tvs": 5,
    "android": [
     "14"
    ]
