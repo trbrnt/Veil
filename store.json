@@ -168,9 +168,9 @@
    "summary": "Films and series from add-ons, synced with Trakt. Works with Veil's Continue Watching.",
    "repo": "NuvioMedia/NuvioTV",
    "cert": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
-   "version": "1.1.1",
-   "released": "2026-11-21",
-   "stars": 4000,
+   "version": "1.2.0",
+   "released": "2026-12-31",
+   "stars": 4100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvio.png",
    "files": [
     {
@@ -178,11 +178,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-armeabi-v7a-release.apk",
-     "sha256": "66692cda6435dbc84ce7ca0f7af645ef2b925aa9ebcc865d13d123a8b11e2222",
-     "size": 53572219,
-     "versionCode": 1081,
-     "versionName": "1.1.1",
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.2.0/app-full-armeabi-v7a-release.apk",
+     "sha256": "b2c429a9af2db960c2f9cf69bdb5156ca2acf17b8d5dcd0dc7b08d9df51e1cc5",
+     "size": 74757203,
+     "versionCode": 1091,
+     "versionName": "1.2.0",
      "minSdk": 24
     },
     {
@@ -190,11 +190,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-arm64-v8a-release.apk",
-     "sha256": "0f3418e39457c48216d9e62ca79b7c5a40501891812e6750f65a997fa3149683",
-     "size": 55503081,
-     "versionCode": 1081,
-     "versionName": "1.1.1",
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.2.0/app-full-arm64-v8a-release.apk",
+     "sha256": "e179474c0e81d50317907f94525dd32820ed76c30960f2478681c6463c62db70",
+     "size": 77926353,
+     "versionCode": 1091,
+     "versionName": "1.2.0",
      "minSdk": 24
     },
     {
@@ -202,11 +202,11 @@
      "abis": [
       "x86"
      ],
-     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-x86-release.apk",
-     "sha256": "ac93f3775361aee9375a1f172199979b8f2fda5bbe5b5b04bd694575a86c9b0d",
-     "size": 56281463,
-     "versionCode": 1081,
-     "versionName": "1.1.1",
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.2.0/app-full-x86-release.apk",
+     "sha256": "f18b09c2755eae86874c8e97837527b9f880aa8d8cff985a9668a5c4047f1945",
+     "size": 81386415,
+     "versionCode": 1091,
+     "versionName": "1.2.0",
      "minSdk": 24
     },
     {
@@ -214,11 +214,11 @@
      "abis": [
       "x86_64"
      ],
-     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-x86_64-release.apk",
-     "sha256": "8a208caa5e6e61516ea67c24c1638cbdb045012ef23b366d65f884d10afdaeb2",
-     "size": 57190996,
-     "versionCode": 1081,
-     "versionName": "1.1.1",
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.2.0/app-full-x86_64-release.apk",
+     "sha256": "f8519a104b4e63a15e4d5f0206846c4f3aba09a1e915ab8cd2bb5f538dd69d07",
+     "size": 81341154,
+     "versionCode": 1091,
+     "versionName": "1.2.0",
      "minSdk": 24
     }
    ]
