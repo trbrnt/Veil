@@ -270,8 +270,8 @@
    "summary": "Nuvio with every screen redesigned, tuned for 4K remuxes and lossless audio.",
    "repo": "Arshad-Kamal/Nuvio-KE",
    "cert": "78fc25d0386f16a291f7459429dccf1d80ddaf8c38b2bb4ded4340347743c6e8",
-   "version": "1.4.0",
-   "released": "2026-12-14",
+   "version": "1.5.0",
+   "released": "2027-01-01",
    "stars": 120,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/nuvioke.png",
    "files": [
@@ -280,11 +280,11 @@
      "abis": [
       "armeabi-v7a"
      ],
-     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.4.0/NuvioKE-1.4.0-1518-armeabi-v7a.apk",
-     "sha256": "37bfb006df191aa973421f8a1c2f84887079c1fd8f1998069bf80d27300d6535",
-     "size": 70024521,
-     "versionCode": 1518,
-     "versionName": "1.4.0",
+     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.5.0/NuvioKE-1.5.0-1555-armeabi-v7a.apk",
+     "sha256": "f8650f288b07b8ddafe6677cc0a779d609001e6ae113486157b882bf25077971",
+     "size": 82468866,
+     "versionCode": 1555,
+     "versionName": "1.5.0",
      "minSdk": 24
     },
     {
@@ -292,11 +292,11 @@
      "abis": [
       "arm64-v8a"
      ],
-     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.4.0/NuvioKE-1.4.0-1518-arm64-v8a.apk",
-     "sha256": "c14337556d0f749dbfc2ce4974e9f0e80e29285965e6f3d0f271203d69980c7a",
-     "size": 70828313,
-     "versionCode": 1518,
-     "versionName": "1.4.0",
+     "url": "https://github.com/Arshad-Kamal/Nuvio-KE/releases/download/v1.5.0/NuvioKE-1.5.0-1555-arm64-v8a.apk",
+     "sha256": "37f89a55c683abee3d37650b07e41e71f408e6a1457965700ff5fabcc18e7d7d",
+     "size": 82398598,
+     "versionCode": 1555,
+     "versionName": "1.5.0",
      "minSdk": 24
     }
    ]
@@ -1399,19 +1399,19 @@
    "summary": "Thousands of internet radio stations from around the world, no account needed.",
    "repo": "segler-alex/RadioDroid",
    "cert": "05750e085d8324b7a466d007408b0ed36cb6528a3cbe627d9bbced02a995a1d1",
-   "version": "0.86",
-   "released": "2023-09-28",
+   "version": "0.88",
+   "released": "2027-01-01",
    "stars": 1100,
    "art": "https://raw.githubusercontent.com/trbrnt/Veil/main/store/art/radiodroid.png",
    "files": [
     {
      "abi": "universal",
      "abis": [],
-     "url": "https://github.com/segler-alex/RadioDroid/releases/download/0.86/RadioDroid-free-release-0.86-bafa5f3.apk",
-     "sha256": "7e1cbeaca09fcc1500a9aeaa29ee5f5fc09a9ef2af208abb384378e69903050e",
-     "size": 10399084,
-     "versionCode": 96,
-     "versionName": "0.86",
+     "url": "https://github.com/segler-alex/RadioDroid/releases/download/0.88/RadioDroid-free-release-0.88.apk",
+     "sha256": "a5673808b7fd26405c88d3c66367d0e06a7dc764a66e77b7e7c292ebd672d47a",
+     "size": 12820389,
+     "versionCode": 98,
+     "versionName": "0.88",
      "minSdk": 16
     }
    ]
