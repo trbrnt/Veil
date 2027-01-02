@@ -5,7 +5,15 @@
   {
    "key": "google|google tv streamer|kirkwood",
    "name": "Google TV Streamer 4K",
-   "tvs": 14,
+   "tvs": 15,
+   "android": [
+    "14"
+   ]
+  },
+  {
+   "key": "google|chromecast|sabrina",
+   "name": "Chromecast with Google TV (4K)",
+   "tvs": 8,
    "android": [
     "14"
    ]
@@ -14,14 +22,6 @@
    "key": "tcl|smart tv pro|g08",
    "name": "TCL Smart TV Pro",
    "tvs": 8,
-   "android": [
-    "14"
-   ]
-  },
-  {
-   "key": "google|chromecast|sabrina",
-   "name": "Chromecast with Google TV (4K)",
-   "tvs": 7,
    "android": [
     "14"
    ]
