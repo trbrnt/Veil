@@ -98,10 +98,12 @@ fun DrawerScreen(state: LauncherState) {
 @Composable
 private fun AppTile(app: AppEntry, pinned: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier) {
     val glass = rememberGlassMotion()
+    val tap = { Sfx.select(); onClick() }
     Card(
-        onClick = { Sfx.select(); onClick() },
+        onClick = tap,
         onLongClick = onLongClick,
-        modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f).focusSound().glassTilt(glass),
+        modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f).focusSound().glassTilt(glass)
+            .selectHold(onLongClick, tap),
         shape = CardDefaults.shape(TileShape),
         scale = CardDefaults.scale(focusedScale = 1.05f),
         border = CardDefaults.border(focusedBorder = Border(BorderStroke(2.5.dp, Veil.Text), shape = TileShape)),
