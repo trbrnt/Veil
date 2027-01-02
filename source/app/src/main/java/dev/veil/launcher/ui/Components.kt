@@ -3,6 +3,8 @@
 package dev.veil.launcher.ui
 
 import android.text.format.DateFormat
+import android.os.SystemClock
+import android.view.ViewConfiguration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -525,10 +528,12 @@ fun Pill(
     content: @Composable RowScope.() -> Unit,
 ) {
     val glass = rememberGlassMotion()
+    val tap = { Sfx.select(); onClick() }
     Surface(
-        onClick = { Sfx.select(); onClick() },
+        onClick = tap,
         onLongClick = onLongClick, // hold menus play their own "open" chime
-        modifier = modifier.focusSound(soundPitch).glassTilt(glass),
+        modifier = modifier.focusSound(soundPitch).glassTilt(glass)
+            .selectHold(onLongClick, tap),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Veil.Glass, contentColor = Veil.Text,
@@ -675,6 +680,42 @@ fun ActionSheet(title: String, actions: List<SheetAction>, onDismiss: () -> Unit
         delay(100)
         ready = true
     }
+}
+
+// TV Material's long click depends on a repeat event. Some remotes only send down and up.
+@Composable
+internal fun Modifier.selectHold(onHold: (() -> Unit)?, onTap: () -> Unit): Modifier {
+    if (onHold == null) return this
+    val hold by rememberUpdatedState(onHold)
+    val timeout = ViewConfiguration.getLongPressTimeout().toLong()
+    var downTime by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(downTime) {
+        val start = downTime ?: return@LaunchedEffect
+        delay((start + timeout - SystemClock.uptimeMillis()).coerceAtLeast(0))
+        if (downTime == start) {
+            downTime = null
+            hold()
+        }
+    }
+
+    return onFocusChanged { if (!it.isFocused) downTime = null }
+        .onPreviewKeyEvent { event ->
+            if (!event.isSelectKey()) return@onPreviewKeyEvent false
+            val key = event.nativeKeyEvent
+            when (event.type) {
+                KeyEventType.KeyDown -> if (key.repeatCount == 0) downTime = key.downTime
+                KeyEventType.KeyUp -> {
+                    val start = downTime
+                    downTime = null
+                    if (start != null && !key.isCanceled) {
+                        // A release can arrive before the timer runs on a busy UI thread.
+                        if (key.eventTime - start >= timeout) hold() else onTap()
+                    }
+                }
+            }
+            true
+        }
 }
 
 private fun KeyEvent.isSelectKey() =
